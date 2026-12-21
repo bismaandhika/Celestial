@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Celestial — MT5 Trading Journal</title>
+
+  <!-- Google Fonts: Instrument Serif (Editorial), Plus Jakarta Sans (UI), JetBrains Mono (HUD/Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & Chart.js & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: '#06040C',
+            glass: 'rgba(20, 15, 38, 0.68)',
+            mint: '#34D399',
+            coral: '#FB7185',
+            champagne: '#FDE68A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #06040C;
+      --glass-surface: rgba(20, 15, 38, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 108px;
+    }
+
+    /* Ambient Opticore Cosmic Glow */
+    .bg-opticore-purple {
+      background-color: #06040C;
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(124, 58, 237, 0.26) 0%, transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(236, 72, 153, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(79, 70, 229, 0.18) 0%, transparent 50%);
+    }
+
+    .bg-deep-obsidian {
+      background-color: #050508;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.10) 0%, transparent 55%);
+    }
+
+    /* Bento Frosted Glass Card */
+    .bento-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Luminous Liquid Gradient Card */
+    .luminous-card {
+      background: linear-gradient(135deg, #4F46E5 0%, #9333EA 52%, #EC4899 100%);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px -6px rgba(147, 51, 234, 0.45);
+    }
+
+    /* Y2K Chrome Pill */
+    .chrome-pill {
+      background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tap-to-Edit Visual Indicator */
+    .tap-editable {
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+    }
+    .tap-editable:hover, .tap-edit-active .tap-editable {
+      outline: 1px dashed rgba(253, 230, 138, 0.65);
+      background: rgba(253, 230, 138, 0.06);
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    /* Floating Glass Bottom Dock */
+    .floating-dock {
+      background: rgba(14, 10, 28, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Custom Scrollbar for Mandatory Calming Reader */
+    .calming-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .calming-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.5);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-opticore-purple selection:bg-purple-500/30 selection:text-white">
+
+  <!-- Subtle Y2K Wireframe Orbit Watermark -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center opacity-[0.07]">
+    <svg width="560" height="560" viewBox="0 0 560 560" fill="none">
+      <circle cx="280" cy="280" r="240" stroke="white" stroke-width="0.8" stroke-dasharray="4 6"/>
+      <ellipse cx="280" cy="280" rx="240" ry="92" transform="rotate(-24 280 280)" stroke="white" stroke-width="0.8"/>
+      <ellipse cx="280" cy="280" rx="240" ry="92" transform="rotate(24 280 280)" stroke="white" stroke-width="0.8"/>
+    </svg>
+  </div>
+
+  <!-- Global Loading Overlay -->
+  <div id="globalLoader" class="fixed inset-0 z-50 bg-[#06040C]/85 backdrop-blur-md flex flex-col items-center justify-center transition-opacity duration-300">
+    <div class="relative w-14 h-14 flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-2 border-purple-500/20 border-t-purple-400 animate-spin"></div>
+      <span class="text-champagne text-lg">✦</span>
+    </div>
+    <p id="loaderText" class="mt-4 font-mono text-[11px] tracking-[0.2em] text-purple-200/80 uppercase">Syncing Celestial Sheets...</p>
+  </div>
+
+  <!-- API Setup Modal (Muncul otomatis hanya jika URL Apps Script belum diisi) -->
+  <div id="apiSetupModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-md w-full bento-card p-5 border-purple-500/40 space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="text-champagne text-base">✦</span>
+        <h2 class="font-serif italic text-2xl text-white">Hubungkan Backend Apps Script</h2>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Tempelkan <b>Web App URL</b> dari Google Apps Script kamu (yang berakhiran <code class="text-champagne">/exec</code>) agar aplikasi ini tersinkronisasi dengan Google Sheets & Drive.
+      </p>
+      <form onsubmit="saveApiUrlFromModal(event)" class="space-y-3">
+        <input type="url" id="modalGasUrlInput" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 font-mono text-xs text-white focus:outline-none focus:border-purple-400" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-xs font-semibold text-white">
+          Simpan & Hubungkan Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="relative z-10 max-w-2xl mx-auto px-4 pt-4">
+
+    <!-- TOP BAR (Avatar PP, Sync Pill, Y2K Micro-HUD & Settings) -->
+    <header class="flex items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2.5">
+        <button onclick="navigateTo('settings')" class="relative group focus:outline-none" title="Ubah Profil & Settings">
+          <div id="headerUserAvatar" class="w-10 h-10 rounded-full overflow-hidden border border-white/20 bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center text-sm font-bold shadow-md">
+            ✦
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-mint border-2 border-[#06040C]"></span>
+        </button>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="appTitleDisplay" onclick="promptInlineEdit('app_title', 'Judul Aplikasi')" class="tap-editable font-semibold text-sm tracking-tight text-white">Celestial</span>
+            <span class="text-[10px] text-champagne">✦</span>
+          </div>
+          <p id="appSubtitleDisplay" onclick="promptInlineEdit('app_subtitle', 'Sub-Judul Aplikasi')" class="tap-editable font-mono text-[10px] text-slate-400 tracking-wider uppercase">MT5 Trading Journal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Two-Way Sync Button -->
+        <button onclick="syncFromSheets(true)" class="chrome-pill px-2.5 py-1.5 rounded-full flex items-center gap-1.5 text-[10px] font-mono tracking-wider text-slate-200 hover:border-purple-400/50 transition" title="Sinkronkan ulang langsung dari Google Sheets">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-mint animate-pulse"></span>
+          <span class="hidden sm:inline">SHEETS SYNCED</span>
+          <span class="sm:hidden">SYNC</span>
+          <i data-lucide="refresh-cw" class="w-3 h-3 text-purple-300"></i>
+        </button>
+
+        <!-- Settings Button -->
+        <button onclick="navigateTo('settings')" id="topSettingsBtn" class="w-9 h-9 rounded-full bento-card flex items-center justify-center text-slate-300 hover:text-white hover:border-purple-400/40 transition" title="Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOME                                                        -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="space-y-4">
+      <!-- Centered Editorial Hero -->
+      <div class="text-center py-2 px-2">
+        <div class="inline-flex items-center gap-2 mb-1">
+          <span class="font-mono text-[10px] tracking-[0.22em] text-purple-300/70 uppercase">:::: MT5_WORKSPACE</span>
+        </div>
+        <p id="welcomingHeaderDisplay" onclick="promptInlineEdit('welcoming_header', 'Teks Sambutan Kecil')" class="tap-editable text-xs text-slate-300 font-medium">
+          Welcome back, Trader
+        </p>
+        <h1 class="mt-1 text-3xl sm:text-4xl leading-tight text-white">
+          <span id="welcomingTextDisplay" onclick="promptInlineEdit('welcoming_text', 'Kalimat Utama Hero')" class="tap-editable font-serif italic tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-purple-100 to-pink-200">
+            Execute your plan, master your mind.
+          </span>
+          <span class="text-champagne text-xl align-top ml-0.5">✦</span>
+        </h1>
+      </div>
+
+      <!-- Horizontal Wallet Pill Selector -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="homeWalletPills"></div>
+
+      <!-- 2-Column Bento Grid: Total Equity & Active Wallet Equity -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Left Bento: Total Equity All Wallets -->
+        <div class="bento-card p-4 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Total Equity</span>
+            <span id="totalGrowthBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-mint/15 text-mint">+0.0%</span>
+          </div>
+          <div class="my-3">
+            <div id="homeTotalEquity" class="font-serif italic text-2xl sm:text-4xl text-white tracking-tight truncate">$0.00</div>
+            <p class="text-[11px] text-slate-400 mt-0.5" id="homeWalletCountLabel">0 Dompet Aktif</p>
+          </div>
+          <!-- Mini SVG Sparkline -->
+          <svg class="w-full h-7 overflow-visible" viewBox="0 0 120 28" fill="none">
+            <path id="homeSparklinePath" d="M2 22 Q 30 18, 55 14 T 118 4" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <defs>
+              <linearGradient id="sparkGrad" x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#818CF8"/>
+                <stop offset="1" stop-color="#34D399"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- Right Bento: Active Wallet Equity (Luminous Purple-Pink Gradient) -->
+        <div class="luminous-card p-4 flex flex-col justify-between relative overflow-hidden text-white">
+          <span class="absolute top-3 right-3 text-champagne text-sm opacity-90">✦</span>
+          <div class="flex items-center gap-2 pr-4">
+            <div id="activeWalletCardAvatar" class="w-6 h-6 rounded-full bg-white/20 overflow-hidden flex items-center justify-center text-[10px] font-bold shrink-0">
+              W
+            </div>
+            <span id="activeWalletCardName" class="text-xs font-medium truncate text-white/90">Main Wallet</span>
+          </div>
+          <div class="my-3">
+            <div id="activeWalletCardEquity" class="font-serif italic text-2xl sm:text-4xl tracking-tight truncate">$0.00</div>
+            <p id="activeWalletCardPnl" class="font-mono text-[11px] text-white/85 mt-0.5 truncate">PnL: $0.00</p>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono text-white/80">
+            <span id="activeWalletCurrencyBadge">USD</span>
+            <span>ACTIVE ↗</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Shortcut CTA: Catat Trade -->
+      <button onclick="openTradeModal()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2.5 font-semibold text-sm text-white shadow-lg shadow-purple-900/40 border border-white/15">
+        <i data-lucide="plus-circle" class="w-4 h-4 text-champagne"></i>
+        <span>Catat Trade MT5 Sekarang</span>
+        <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-black/25 text-purple-100">AUTO R:R</span>
+      </button>
+
+      <!-- Bento List: 4 History Trade Terbaru -->
+      <div class="bento-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-champagne text-xs">✦</span>
+            <h2 class="text-sm font-semibold text-white">4 History Trade Terbaru</h2>
+          </div>
+          <button onclick="navigateTo('portofolio')" class="font-mono text-[11px] text-purple-300 hover:text-white transition">Lihat Semua →</button>
+        </div>
+        <div id="homeRecentTradesList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Bento List: 3 Upcoming News (48h) -->
+      <div class="bento-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="radio" class="w-4 h-4 text-pink-400"></i>
+            <h2 class="text-sm font-semibold text-white">3 Upcoming News (Gold & US)</h2>
+          </div>
+          <button onclick="navigateTo('news')" class="font-mono text-[11px] text-purple-300 hover:text-white transition">Radar 48J →</button>
+        </div>
+        <div id="homeUpcomingNewsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: PORTOFOLIO                                                  -->
+    <!-- =================================================================== -->
+    <section id="view-portofolio" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.2em] text-purple-300/75 uppercase">CELESTIAL // ANALYTICS</span>
+          <h1 class="font-serif italic text-3xl text-white">Portofolio & Performa</h1>
+        </div>
+        <!-- Filter Dompet -->
+        <select id="portfolioWalletFilter" onchange="renderPortfolio()" class="bento-card px-3 py-2 text-xs text-white bg-[#140F26] focus:outline-none">
+          <option value="ALL">Semua Dompet</option>
+        </select>
+      </div>
+
+      <!-- Timeframe Switcher: Daily, Weekly, Monthly, Yearly, Akumulasi Total -->
+      <div class="bento-card p-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button onclick="setPortfolioTimeframe('daily')" data-tf="daily" class="tf-btn flex-1 py-2 px-3 rounded-xl font-mono text-[11px] transition">Daily</button>
+        <button onclick="setPortfolioTimeframe('weekly')" data-tf="weekly" class="tf-btn flex-1 py-2 px-3 rounded-xl font-mono text-[11px] transition">Weekly</button>
+        <button onclick="setPortfolioTimeframe('monthly')" data-tf="monthly" class="tf-btn flex-1 py-2 px-3 rounded-xl font-mono text-[11px] transition">Monthly</button>
+        <button onclick="setPortfolioTimeframe('yearly')" data-tf="yearly" class="tf-btn flex-1 py-2 px-3 rounded-xl font-mono text-[11px] transition">Yearly</button>
+        <button onclick="setPortfolioTimeframe('all')" data-tf="all" class="tf-btn flex-1 py-2 px-3 rounded-xl font-mono text-[11px] transition whitespace-nowrap">Akumulasi</button>
+      </div>
+
+      <!-- Sub-Selector: Monthly (12 Bulan 3-Karakter Upcoming) -->
+      <div id="monthlySelectorWrap" class="hidden bento-card p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Pilih Bulan (Siklus 12 Bulan Upcoming)</span>
+          <span id="selectedMonthLabel" class="font-mono text-[10px] text-champagne">ACTIVE</span>
+        </div>
+        <div id="monthlyPillsContainer" class="grid grid-cols-6 gap-1.5"></div>
+      </div>
+
+      <!-- Sub-Selector: Yearly (Auto-Update Setiap 1 Januari) -->
+      <div id="yearlySelectorWrap" class="hidden bento-card p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Tahun Aktif (Auto-Rollover 1 Jan)</span>
+          <span class="font-mono text-[10px] text-mint">SYNCED</span>
+        </div>
+        <div id="yearlyPillsContainer" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Summary PnL Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bento-card p-4">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Net PnL (Filter Aktif)</span>
+          <div id="portfolioFilteredPnl" class="font-serif italic text-2xl sm:text-3xl text-mint mt-1 truncate">+$0.00</div>
+          <p id="portfolioTradeCount" class="font-mono text-[10px] text-slate-400 mt-1">0 Transaksi</p>
+        </div>
+        <div class="bento-card p-4">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Total PnL Semua Dompet</span>
+          <div id="portfolioAllWalletsPnl" class="font-serif italic text-2xl sm:text-3xl text-white mt-1 truncate">$0.00</div>
+          <p id="portfolioAvgRR" class="font-mono text-[10px] text-purple-300 mt-1">Avg R:R — 1 : 0.00</p>
+        </div>
+      </div>
+
+      <!-- Interactive Equity / PnL Curve Chart -->
+      <div class="bento-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-semibold text-white">Kurva Pertumbuhan PnL Interaktif</h3>
+          <span id="portfolioChartCurrencyLabel" class="font-mono text-[10px] text-slate-400">USD</span>
+        </div>
+        <div class="h-52 w-full">
+          <canvas id="portfolioEquityChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 2-Column Bento: PnL Per Dompet & Win/Loss Donut -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bento-card p-4">
+          <h3 class="text-xs font-semibold text-white mb-3">PnL per Dompet Trading</h3>
+          <div id="walletBreakdownList" class="space-y-2.5 max-h-52 overflow-y-auto no-scrollbar"></div>
+        </div>
+        <div class="bento-card p-4 flex flex-col justify-between">
+          <h3 class="text-xs font-semibold text-white mb-2">Rasio Win / Loss</h3>
+          <div class="h-40 relative flex items-center justify-center">
+            <canvas id="winLossDonutChart"></canvas>
+            <div id="winRateCenterText" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="font-serif italic text-2xl text-white">0%</span>
+              <span class="font-mono text-[9px] text-slate-400">WIN RATE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed History List (Klik Item untuk Bedah Trade) -->
+      <div class="bento-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Detail History Trade</h3>
+            <p class="text-[11px] text-slate-400">Ketuk transaksi untuk membedah & analisis psikologi</p>
+          </div>
+          <span class="text-champagne text-xs">✦</span>
+        </div>
+        <div id="portfolioFullTradesList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: PSYCHOLOGY                                                  -->
+    <!-- =================================================================== -->
+    <section id="view-psychology" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.2em] text-purple-300/75 uppercase">MINDSET // DISCIPLINE</span>
+          <h1 class="font-serif italic text-3xl text-white">Trading Psychology</h1>
+        </div>
+        <button onclick="resetOvertradeAlert()" class="chrome-pill px-3 py-1.5 rounded-full font-mono text-[10px] text-purple-200 hover:text-white transition">
+          Buka Alert
+        </button>
+      </div>
+
+      <!-- Overtrade Alert + Mandatory Calming Down Text -->
+      <div id="overtradeAlertCard" class="rounded-[22px] p-4 bg-gradient-to-br from-rose-950/80 via-[#1C1132] to-purple-950/80 border border-rose-500/40 shadow-lg relative overflow-hidden">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center shrink-0 text-rose-300">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <span class="font-mono text-[10px] tracking-widest text-rose-300 uppercase">OVERTRADE & EMOTION GUARD</span>
+            <h2 id="overtradeAlertTitle" class="text-base font-bold text-white mt-0.5">
+              Hindari revenge trade, overtrade, dan FOMO.
+            </h2>
+          </div>
+        </div>
+
+        <!-- Mandatory Calming Down Text Box -->
+        <div class="mt-3 p-3.5 rounded-2xl bg-black/45 border border-white/10">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-mono text-[10px] text-champagne uppercase">Calming Down Protocol (Wajib Dibaca)</span>
+            <span id="calmingTimerBadge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200">Baca 8d...</span>
+          </div>
+          <div id="calmingTextScrollBox" onscroll="checkCalmingScroll()" class="calming-scroll max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-slate-200"></div>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <span id="calmingRequirementHint" class="text-[11px] text-rose-200/80">Baca teks sampai selesai untuk mengaktifkan tombol Close.</span>
+          <button id="closeOvertradeBtn" onclick="closeOvertradeAlert()" disabled class="px-4 py-2 rounded-xl font-mono text-xs font-semibold bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed transition">
+            Close Alert
+          </button>
+        </div>
+      </div>
+
+      <!-- Pre-Trade Psychology Checklist -->
+      <div class="bento-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Pre-Trade Psychology Checklist</h3>
+            <p class="text-[11px] text-slate-400">Pastikan pikiran tenang & mood stabil sebelum entry</p>
+          </div>
+          <span id="checklistScoreBadge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">0% Ready</span>
+        </div>
+
+        <!-- Readiness Progress Bar -->
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-3">
+          <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-mint transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="psychologyChecklistContainer" class="space-y-2"></div>
+
+        <!-- Quick Add Checklist Item -->
+        <form onsubmit="handleAddChecklist(event)" class="mt-3 flex gap-2">
+          <input type="text" id="newChecklistInput" placeholder="Tambah poin checklist mental baru..." class="flex-1 px-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-purple-600/80 hover:bg-purple-600 text-xs font-medium text-white transition">+ Tambah</button>
+        </form>
+      </div>
+
+      <!-- PnL by Mood Chart -->
+      <div class="bento-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Diagram PnL by Mood</h3>
+            <p class="text-[11px] text-slate-400">Korelasi langsung kondisi emosi saat entry terhadap profit/loss</p>
+          </div>
+          <span class="text-champagne text-xs">✦</span>
+        </div>
+        <div class="h-56 w-full">
+          <canvas id="pnlByMoodChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: NEWS (48 JAM GOLD & US + AUTO-DELETE)                       -->
+    <!-- =================================================================== -->
+    <section id="view-news" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.2em] text-pink-300/80 uppercase">48H WINDOW // AUTO-CLEAN ACTIVE</span>
+          <h1 class="font-serif italic text-3xl text-white">Gold & US Market Radar</h1>
+        </div>
+        <button onclick="toggleAddNewsForm()" class="chrome-pill px-3 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 hover:border-purple-400/50 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5 text-champagne"></i>
+          <span>Input News</span>
+        </button>
+      </div>
+
+      <!-- Form Tambah News (Collapsible) -->
+      <form id="addNewsForm" onsubmit="handleCreateNews(event)" class="hidden bento-card p-4 space-y-3 border-purple-500/30">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-white">Tambah Jadwal News (Otomatis Terhapus Setelah Rilis)</h3>
+          <button type="button" onclick="toggleAddNewsForm()" class="text-slate-400 hover:text-white text-xs">Tutup</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Kategori</label>
+            <select id="newsCategoryInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white">
+              <option value="GOLD">GOLD (XAUUSD)</option>
+              <option value="US">US (USD / FED)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Waktu Rilis (Maks 48J)</label>
+            <input type="datetime-local" id="newsTimeInput" required class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 mb-1">Judul Berita</label>
+          <input type="text" id="newsTitleInput" required placeholder="Contoh: US Non-Farm Payrolls (NFP)" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 mb-1">Keterangan News Tentang Apa</label>
+          <textarea id="newsDescInput" rows="2" required placeholder="Penjelasan singkat dampak rilis data ini..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Sentimen Pasar</label>
+            <select id="newsSentimentInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white">
+              <option value="Bullish">Bullish</option>
+              <option value="Bearish">Bearish</option>
+              <option value="Neutral">Neutral / Mixed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Kesimpulan Arah</label>
+            <select id="newsBiasSelect" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white">
+              <option value="Cenderung BUY">Cenderung BUY</option>
+              <option value="Cenderung SELL">Cenderung SELL</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 mb-1">Kondisi US & Dunia Saat Ini + Alasan</label>
+          <textarea id="newsMacroInput" rows="2" required placeholder="Ringkasan kondisi DXY, The Fed, geopolitik dunia & alasan kesimpulan..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-xs font-semibold text-white">Simpan ke Radar 48 Jam</button>
+      </form>
+
+      <!-- News Cards Container -->
+      <div id="newsCardsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: SETTINGS (SEPARATED DELETE CACHE & DELETE DATA)             -->
+    <!-- =================================================================== -->
+    <section id="view-settings" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.2em] text-purple-300/75 uppercase">CUSTOMIZATION // SYSTEM</span>
+          <h1 class="font-serif italic text-3xl text-white">Settings & Personalisasi</h1>
+        </div>
+        <button onclick="toggleTapEditMode()" id="tapEditModeBtn" class="chrome-pill px-3 py-1.5 rounded-full font-mono text-[10px] text-champagne flex items-center gap-1.5">
+          <i data-lucide="edit-3" class="w-3 h-3"></i>
+          <span>Tap-to-Edit: ON</span>
+        </button>
+      </div>
+
+      <!-- 1. Profil User, Welcoming Text & Background -->
+      <div class="bento-card p-4 space-y-3">
+        <h3 class="text-xs font-semibold text-white uppercase tracking-wider font-mono text-purple-300">1. Profil, Welcoming Text & Background</h3>
+
+        <div class="flex items-center gap-3">
+          <div id="settingsUserPpPreview" class="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500 overflow-hidden flex items-center justify-center text-lg font-bold border border-white/20 shrink-0">
+            ✦
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs cursor-pointer transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5 text-champagne"></i>
+              <span>Ubah PP User</span>
+              <input type="file" accept="image/png,image/jpeg,image/jpg" onchange="handleMediaUpload(event, 'user_pp')" class="hidden" />
+            </label>
+            <button onclick="removeMedia('user_pp')" class="ml-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs hover:bg-rose-500/25 transition">Hapus PP</button>
+            <p class="text-[10px] text-slate-400">Ketuk teks judul/sub-judul di layar kapan saja untuk ubah langsung.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Judul Aplikasi</label>
+            <input type="text" id="setAppTitle" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Sub-Judul Aplikasi</label>
+            <input type="text" id="setAppSubtitle" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Welcoming Header</label>
+            <input type="text" id="setWelcomingHeader" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Welcoming Text Utama</label>
+            <input type="text" id="setWelcomingText" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- Background Selector -->
+        <div class="pt-1">
+          <label class="block font-mono text-[10px] text-slate-400 mb-1.5">Tema Background Aplikasi</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setBgPreset('opticore_purple')" class="py-2 px-2.5 rounded-xl bg-purple-950/60 border border-purple-400/40 text-[11px] text-white">Opticore Glow</button>
+            <button type="button" onclick="setBgPreset('deep_obsidian')" class="py-2 px-2.5 rounded-xl bg-zinc-900 border border-white/15 text-[11px] text-slate-200">Pure Obsidian</button>
+            <label class="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] text-center text-champagne cursor-pointer">
+              Upload BG
+              <input type="file" accept="image/png,image/jpeg,image/jpg" onchange="handleMediaUpload(event, 'bg_image')" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <button onclick="saveTextSettings()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-xs font-semibold text-white">
+          Simpan Perubahan Teks & Tampilan
+        </button>
+      </div>
+
+      <!-- 2. Manajemen Dompet Trading (Maks. 15 Dompet + Pilihan USC, USD, IDR) -->
+      <div class="bento-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-purple-300 uppercase tracking-wider font-mono">2. Dompet Trading MT5</h3>
+          <span id="walletQuotaBadge" class="font-mono text-[10px] text-slate-400">0 / 15 Dompet</span>
+        </div>
+
+        <!-- Form Tambah / Edit Dompet -->
+        <form id="walletForm" onsubmit="handleSaveWallet(event)" class="p-3 rounded-2xl bg-black/35 border border-white/10 space-y-2.5">
+          <input type="hidden" id="editWalletId" value="" />
+          <div class="flex items-center justify-between">
+            <span id="walletFormModeTitle" class="font-mono text-[10px] text-champagne uppercase">+ Tambah Dompet Baru</span>
+            <button type="button" id="cancelEditWalletBtn" onclick="resetWalletForm()" class="hidden text-[10px] text-slate-400 hover:text-white">Batal Edit</button>
+          </div>
+          <div>
+            <input type="text" id="walletNameInput" required placeholder="Nama Dompet (cth: Exness Cent / XM Standard)" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="walletCurrencyInput" class="px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 font-mono text-xs text-champagne focus:outline-none">
+              <option value="USD">USD ($)</option>
+              <option value="USC">USC (Cent)</option>
+              <option value="IDR">IDR (Rp)</option>
+            </select>
+            <input type="number" step="any" id="walletBalanceInput" required placeholder="Modal Awal" class="col-span-2 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-[11px] text-slate-200 cursor-pointer">
+              <i data-lucide="image" class="w-3.5 h-3.5 text-purple-300"></i>
+              <span id="walletPpFileLabel">Pilih PP Dompet (Opsional)</span>
+              <input type="file" id="walletPpInput" accept="image/png,image/jpeg,image/jpg" onchange="previewWalletPpName(this)" class="hidden" />
+            </label>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white">Simpan Dompet</button>
+          </div>
+        </form>
+
+        <div id="settingsWalletsList" class="space-y-2"></div>
+      </div>
+
+      <!-- 3. Manajemen Pair MT5 (Maks. 20 Pair) -->
+      <div class="bento-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-purple-300 uppercase tracking-wider font-mono">3. Opsi Pair MT5</h3>
+          <span id="pairQuotaBadge" class="font-mono text-[10px] text-slate-400">0 / 20 Pair</span>
+        </div>
+        <form onsubmit="handleAddPair(event)" class="flex gap-2">
+          <input type="text" id="newPairInput" placeholder="Tambah pair (cth: GBPUSD, NAS100)" class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white uppercase" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">+ Pair</button>
+        </form>
+        <div id="settingsPairsList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 4. Database & Cache Control (TERPISAH: DELETE CACHE VS DELETE DATA) -->
+      <div class="bento-card p-4 border-purple-500/25 space-y-3">
+        <h3 class="text-xs font-semibold text-purple-300 uppercase tracking-wider font-mono">4. Database & Cache Control</h3>
+
+        <!-- Koneksi API Apps Script -->
+        <div class="p-3 rounded-2xl bg-black/35 border border-white/10 space-y-2">
+          <span class="text-xs font-semibold text-white flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-purple-300"></i>
+            <span>URL Backend Google Apps Script (/exec)</span>
+          </span>
+          <div class="flex gap-2">
+            <input type="url" id="settingsGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/10 font-mono text-[11px] text-white" />
+            <button type="button" onclick="updateGasUrlFromSettings()" class="px-3 py-2 rounded-xl bg-purple-600/80 hover:bg-purple-600 text-xs font-semibold text-white">Simpan</button>
+          </div>
+        </div>
+
+        <!-- A. Delete Cache (Aman, Tidak Menghapus Data Spreadsheet) -->
+        <div class="p-3 rounded-2xl bg-black/35 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="eraser" class="w-3.5 h-3.5 text-champagne"></i>
+              <span>Hapus Cache (Browser & Server)</span>
+            </span>
+            <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-mint/15 text-mint">DATA AMAN</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Membersihkan cache penyimpanan sementara di browser & server Apps Script, lalu memuat ulang data terbaru langsung dari Google Spreadsheet tanpa menghapus catatan trade.
+          </p>
+          <button onclick="confirmClearCacheOnly()" class="w-full py-2.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-xs font-semibold text-indigo-100 transition flex items-center justify-center gap-2">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Hapus Cache & Refresh Sinkronisasi</span>
+          </button>
+        </div>
+
+        <!-- B. Delete Data History (Hapus Permanen di Spreadsheet & Drive) -->
+        <div class="p-3 rounded-2xl bg-rose-950/20 border border-rose-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span>Hapus Data History Trade</span>
+            </span>
+            <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">PERMANEN</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Menghapus permanen seluruh riwayat transaksi (<code class="text-rose-200">Trades</code>) dan foto bukti di Google Spreadsheet & Drive, serta mereset equity dompet kembali ke modal awal.
+          </p>
+          <button onclick="confirmDeleteDataOnly()" class="w-full py-2.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/45 text-xs font-semibold text-rose-200 transition flex items-center justify-center gap-2">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+            <span>Hapus Semua Data History Trade</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING GLASS DOCK NAVIGATION                                        -->
+  <!-- ===================================================================== -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md floating-dock rounded-full px-3 py-2 flex items-center justify-between">
+    <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-400 transition">
+      <i data-lucide="home" class="w-4 h-4"></i>
+      <span class="text-[10px] font-medium">Home</span>
+    </button>
+
+    <button onclick="navigateTo('portofolio')" data-nav="portofolio" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-400 transition">
+      <i data-lucide="pie-chart" class="w-4 h-4"></i>
+      <span class="text-[10px] font-medium">Portofolio</span>
+    </button>
+
+    <!-- Center Glowing Action Button: Catat Trade -->
+    <button onclick="openTradeModal()" class="-mt-6 w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 border-2 border-white/25 shadow-lg shadow-purple-600/50 flex items-center justify-center text-white hover:scale-105 active:scale-95 transition" title="Catat Trade Baru">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+
+    <button onclick="navigateTo('psychology')" data-nav="psychology" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-400 transition">
+      <i data-lucide="brain" class="w-4 h-4"></i>
+      <span class="text-[10px] font-medium">Psychology</span>
+    </button>
+
+    <button onclick="navigateTo('news')" data-nav="news" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-400 transition">
+      <i data-lucide="newspaper" class="w-4 h-4"></i>
+      <span class="text-[10px] font-medium">News</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CATAT TRADE (WITH REAL-TIME AUTO R:R CALCULATION)            -->
+  <!-- ===================================================================== -->
+  <div id="tradeModal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-md overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto bento-card p-5 my-4 border-purple-500/30">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="font-mono text-[10px] text-champagne uppercase">MT5 EXECUTION LOG</span>
+          <h2 class="font-serif italic text-2xl text-white">Catat Trade Baru</h2>
+        </div>
+        <button onclick="closeTradeModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="createTradeForm" onsubmit="handleCreateTradeSubmit(event)" class="space-y-3">
+        <!-- Dompet & Pair -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Dompet Trading *</label>
+            <select id="tradeWalletSelect" onchange="updateTradeModalCurrencyLabel()" required class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Pair MT5 *</label>
+            <select id="tradePairSelect" required class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white"></select>
+          </div>
+        </div>
+
+        <!-- BUY / SELL Toggle & Lot Size -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Posisi *</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/50 border border-white/10">
+              <button type="button" id="dirBuyBtn" onclick="setTradeDirection('BUY')" class="py-1.5 rounded-lg font-mono text-xs font-bold bg-mint text-void transition">BUY</button>
+              <button type="button" id="dirSellBtn" onclick="setTradeDirection('SELL')" class="py-1.5 rounded-lg font-mono text-xs font-bold text-slate-400 transition">SELL</button>
+            </div>
+            <input type="hidden" id="tradeDirectionInput" value="BUY" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Lot Size *</label>
+            <input type="number" step="0.01" min="0.01" id="tradeLotInput" required placeholder="0.05" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- Entry, Stop Loss, Exit -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Harga Entry *</label>
+            <input type="number" step="any" id="tradeEntryInput" oninput="updateLiveRRPreview()" required placeholder="2650.00" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Stop Loss (SL)</label>
+            <input type="number" step="any" id="tradeSlInput" oninput="updateLiveRRPreview()" placeholder="2645.00" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 mb-1">Harga Exit *</label>
+            <input type="number" step="any" id="tradeExitInput" oninput="updateLiveRRPreview()" required placeholder="2662.50" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- AUTO-CALCULATED R:R BOX & PnL -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-2.5 rounded-xl bg-purple-950/50 border border-purple-400/30 flex flex-col justify-center">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[9px] text-purple-300 uppercase">Auto R:R Ratio</span>
+              <span class="text-[10px] text-champagne">✦ AUTO</span>
+            </div>
+            <div id="liveAutoRRDisplay" class="font-mono text-sm font-bold text-white mt-0.5">1 : 0</div>
+          </div>
+          <div>
+            <label id="tradePnlCurrencyLabel" class="block font-mono text-[10px] text-slate-400 mb-1">Hasil PnL (USD) *</label>
+            <input type="number" step="any" id="tradePnlInput" required placeholder="+62.50 atau -18.00" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- Mood Check Chips -->
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 mb-1.5">Mood Check Saat Entry *</label>
+          <div class="flex flex-wrap gap-1.5" id="moodChipsContainer">
+            <button type="button" onclick="selectTradeMood('Tenang')" class="mood-chip px-3 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200">😌 Tenang</button>
+            <button type="button" onclick="selectTradeMood('Percaya Diri')" class="mood-chip px-3 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200">😎 Percaya Diri</button>
+            <button type="button" onclick="selectTradeMood('Ragu')" class="mood-chip px-3 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200">🤔 Ragu</button>
+            <button type="button" onclick="selectTradeMood('FOMO')" class="mood-chip px-3 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200">⚡ FOMO</button>
+            <button type="button" onclick="selectTradeMood('Emosi')" class="mood-chip px-3 py-1.5 rounded-full text-xs border border-white/15 bg-white/5 text-slate-200">🔥 Emosi</button>
+          </div>
+          <input type="hidden" id="tradeMoodInput" required value="" />
+        </div>
+
+        <!-- Kolom Strategi (Kosong Default, Opsional) -->
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 mb-1">Strategi (Opsional — Ketik Sendiri)</label>
+          <input type="text" id="tradeStrategyInput" value="" placeholder="" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white" />
+        </div>
+
+        <!-- Kolom Note (Kosong Default, Opsional) -->
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 mb-1">Note Evaluasi (Opsional — Ketik Sendiri)</label>
+          <textarea id="tradeNoteInput" rows="2" placeholder="" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white"></textarea>
+        </div>
+
+        <!-- Foto Bukti (JPG, JPEG, PNG max 10MB, 1 Foto per Trade) -->
+        <div class="p-3 rounded-xl bg-black/40 border border-dashed border-white/20">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] text-slate-300">Foto Bukti Screenshot (Maks 10MB, 1 Foto)</span>
+            <label class="px-3 py-1 rounded-lg bg-purple-600/80 hover:bg-purple-600 text-[11px] font-medium text-white cursor-pointer">
+              Pilih / Ganti Foto
+              <input type="file" id="tradeProofFileInput" accept="image/png,image/jpeg,image/jpg" onchange="handleCreateProofPreview(this)" class="hidden" />
+            </label>
+          </div>
+          <div id="createProofPreviewWrap" class="hidden mt-2.5 relative">
+            <img id="createProofPreviewImg" src="" alt="Preview Bukti" class="w-full max-h-40 object-cover rounded-xl border border-white/15" />
+            <button type="button" onclick="clearCreateProofFile()" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-rose-600 text-[10px] font-semibold text-white shadow">
+              Hapus Foto
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 font-semibold text-xs text-white shadow-lg">
+          Simpan Trade ke History & Spreadsheet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: BEDAH TRADE & DIRECT PSYCHOLOGICAL ANALYSIS                  -->
+  <!-- ===================================================================== -->
+  <div id="tradeDetailModal" class="fixed inset-0 z-40 hidden bg-black/85 backdrop-blur-md overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto bento-card p-5 my-4 border-purple-500/35 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="detailTradeIdBadge" class="font-mono text-[10px] text-purple-300">TRD-000</span>
+          <h2 id="detailTradeHeader" class="font-serif italic text-2xl text-white">Bedah Transaksi</h2>
+        </div>
+        <button onclick="closeTradeDetailModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Key Metrics Grid -->
+      <div id="detailMetricsGrid" class="grid grid-cols-3 gap-2"></div>
+
+      <!-- Strategy & Note Display -->
+      <div class="space-y-2">
+        <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Strategi</span>
+          <p id="detailStrategyText" class="text-xs text-white mt-0.5">—</p>
+        </div>
+        <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Catatan / Note</span>
+          <p id="detailNoteText" class="text-xs text-slate-200 mt-0.5 whitespace-pre-line">—</p>
+        </div>
+      </div>
+
+      <!-- Proof Image Management (Tambah, Ganti, Hapus 1 Foto) -->
+      <div class="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] text-slate-400 uppercase">Bukti Screenshot MT5</span>
+          <div class="flex items-center gap-1.5">
+            <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] text-white cursor-pointer">
+              Tambah / Ganti
+              <input type="file" accept="image/png,image/jpeg,image/jpg" onchange="handleDetailPhotoReplace(event)" class="hidden" />
+            </label>
+            <button id="detailDeletePhotoBtn" onclick="handleDetailPhotoDelete()" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] hover:bg-rose-500/30">
+              Hapus Foto
+            </button>
+          </div>
+        </div>
+        <div id="detailPhotoContainer" class="text-center py-4 text-xs text-slate-500">
+          Belum ada foto bukti untuk transaksi ini.
+        </div>
+      </div>
+
+      <!-- DIRECT PSYCHOLOGICAL ANALYSIS BUTTON & RESULT -->
+      <div class="space-y-2.5">
+        <button onclick="runTradePsychologyAnalysis()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600/80 to-pink-600/80 hover:brightness-110 border border-purple-300/30 flex items-center justify-center gap-2 text-xs font-semibold text-white transition">
+          <i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i>
+          <span>Direct Psychological Analysis (Lot vs Equity)</span>
+        </button>
+
+        <div id="psychAnalysisResultBox" class="hidden p-3.5 rounded-2xl border text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- Delete Trade Action -->
+      <div class="pt-2 border-t border-white/10 flex justify-between items-center">
+        <span id="detailTimestampText" class="font-mono text-[10px] text-slate-400"></span>
+        <button onclick="handleDeleteCurrentTrade()" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-xs font-medium transition">
+          Hapus Trade Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE (VERCEL / GITHUB PAGES EDITION)         -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL WEB APP APPS SCRIPT (/exec)
+    // Ganti teks di dalam tanda kutip di bawah ini dengan URL /exec milikmu!
+    // =========================================================================
+    const DEFAULT_GAS_API_URL = "TEMPEL_URL_WEB_APP_APPS_SCRIPT_KAMU_DI_SINI";
+
+    function getGasApiUrl() {
+      if (DEFAULT_GAS_API_URL && DEFAULT_GAS_API_URL.startsWith("https://script.google.com/")) {
+        return DEFAULT_GAS_API_URL.trim();
+      }
+      const saved = localStorage.getItem("CELESTIAL_GAS_URL");
+      return saved ? saved.trim() : "";
+    }
+
+    // Global State
+    let APP_STATE = {
+      settings: {},
+      wallets: [],
+      trades: [],
+      pairs: [],
+      news_48h: [],
+      psychology: { checklist: [], calming_texts: [] },
+      calendar_meta: { current_year: new Date().getFullYear(), active_years: [], monthly_options: [] }
+    };
+
+    let activeView = 'home';
+    let selectedHomeWalletId = null;
+    let portfolioTimeframe = 'all';
+    let selectedMonthIndex = new Date().getMonth() + 1;
+    let selectedYear = new Date().getFullYear();
+    let currentDetailTradeId = null;
+    let tapEditEnabled = true;
+
+    // Pending Base64 Media for Create Trade
+    let pendingCreateProof = null;
+
+    // Mandatory Calming Text Gate State
+    let calmingTimerDone = false;
+    let calmingScrolledDone = false;
+    let calmingCountdownInterval = null;
+
+    // Chart Instances
+    let equityChartInstance = null;
+    let donutChartInstance = null;
+    let moodChartInstance = null;
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 1. INITIALIZATION & FETCH API BRIDGE (APPS SCRIPT BACKEND)
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshIcons();
+
+      const apiUrl = getGasApiUrl();
+      if (!apiUrl) {
+        hideLoader();
+        document.getElementById('apiSetupModal').classList.remove('hidden');
+      } else {
+        syncFromSheets(false);
+      }
+
+      // Live Countdown Updater setiap 30 detik untuk News 48 Jam
+      setInterval(() => {
+        if (APP_STATE.news_48h && APP_STATE.news_48h.length > 0) {
+          renderHome();
+          if (activeView === 'news') renderNews();
+        }
+      }, 30000);
+    });
+
+    function saveApiUrlFromModal(e) {
+      e.preventDefault();
+      const val = document.getElementById('modalGasUrlInput').value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        return showToast('URL harus berawalan https://script.google.com/', 'error');
+      }
+      localStorage.setItem('CELESTIAL_GAS_URL', val);
+      document.getElementById('apiSetupModal').classList.add('hidden');
+      syncFromSheets(true);
+    }
+
+    function updateGasUrlFromSettings() {
+      const val = document.getElementById('settingsGasUrlInput').value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        return showToast('URL harus berawalan https://script.google.com/', 'error');
+      }
+      localStorage.setItem('CELESTIAL_GAS_URL', val);
+      showToast('URL Apps Script diperbarui! Menyinkronkan...', 'info');
+      syncFromSheets(true);
+    }
+
+    async function callBackend(action, payload = {}, loadingMsg = 'Menyinkronkan ke Google Sheets...') {
+      const apiUrl = getGasApiUrl();
+      if (!apiUrl) {
+        hideLoader();
+        document.getElementById('apiSetupModal').classList.remove('hidden');
+        throw new Error('URL Web App Apps Script belum diatur.');
+      }
+
+      showLoader(loadingMsg);
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({ action, payload })
+        });
+
+        if (!response.ok) {
+          throw new Error('HTTP Error ' + response.status + ' dari server Apps Script.');
+        }
+
+        const res = await response.json();
+        hideLoader();
+
+        if (res && res.success) {
+          return res.data;
+        } else {
+          const errMsg = (res && res.error) ? res.error : 'Gagal memproses permintaan.';
+          showToast(errMsg, 'error');
+          throw new Error(errMsg);
+        }
+      } catch (err) {
+        hideLoader();
+        const msg = err.message || 'Koneksi ke Apps Script gagal. Pastikan deployment diset ke "Anyone".';
+        showToast(msg, 'error');
+        throw err;
+      }
+    }
+
+    async function syncFromSheets(notifyUser = false) {
+      try {
+        const freshState = await callBackend('getAppState', {}, 'Mengambil data terbaru dari Spreadsheet...');
+        applyAppState(freshState);
+        if (notifyUser) showToast('Database 100% sinkron dengan Google Sheets!', 'success');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function applyAppState(state) {
+      APP_STATE = state;
+
+      // Pastikan selectedHomeWalletId valid
+      if (APP_STATE.wallets.length > 0) {
+        const exists = APP_STATE.wallets.some(w => w.wallet_id === selectedHomeWalletId);
+        if (!exists) selectedHomeWalletId = APP_STATE.wallets[0].wallet_id;
+      } else {
+        selectedHomeWalletId = null;
+      }
+
+      if (APP_STATE.calendar_meta && APP_STATE.calendar_meta.current_year) {
+        if (!APP_STATE.calendar_meta.active_years.includes(selectedYear)) {
+          selectedYear = APP_STATE.calendar_meta.current_year;
+        }
+      }
+
+      applyVisualSettings();
+      renderAllViews();
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 2. VISUAL PERSONALIZATION & LIVE TAP-TO-EDIT
+    // =========================================================================
+    function applyVisualSettings() {
+      const s = APP_STATE.settings || {};
+      document.getElementById('appTitleDisplay').textContent = s.app_title || 'Celestial';
+      document.getElementById('appSubtitleDisplay').textContent = s.app_subtitle || 'MT5 Trading Journal';
+      document.getElementById('welcomingHeaderDisplay').textContent = s.welcoming_header || 'Welcome back, Trader';
+      document.getElementById('welcomingTextDisplay').textContent = s.welcoming_text || 'Execute your plan, master your mind.';
+
+      // User Avatar PP
+      const headerAvatar = document.getElementById('headerUserAvatar');
+      const settingsAvatar = document.getElementById('settingsUserPpPreview');
+      if (s.user_pp_url) {
+        const imgTag = `<img src="${escapeHtml(s.user_pp_url)}" class="w-full h-full object-cover" />`;
+        headerAvatar.innerHTML = imgTag;
+        settingsAvatar.innerHTML = imgTag;
+      } else {
+        headerAvatar.innerHTML = '✦';
+        settingsAvatar.innerHTML = '✦';
+      }
+
+      // Background Theme
+      const body = document.body;
+      body.classList.remove('bg-opticore-purple', 'bg-deep-obsidian');
+      body.style.backgroundImage = '';
+
+      if (s.bg_mode === 'custom_image' && s.bg_value) {
+        body.style.backgroundImage = `linear-gradient(rgba(6,4,12,0.78), rgba(6,4,12,0.88)), url('${s.bg_value}')`;
+        body.style.backgroundSize = 'cover';
+        body.style.backgroundPosition = 'center';
+        body.style.backgroundAttachment = 'fixed';
+      } else if (s.bg_mode === 'deep_obsidian') {
+        body.classList.add('bg-deep-obsidian');
+      } else {
+        body.classList.add('bg-opticore-purple');
+      }
+
+      // Populate Settings Inputs
+      document.getElementById('setAppTitle').value = s.app_title || 'Celestial';
+      document.getElementById('setAppSubtitle').value = s.app_subtitle || 'MT5 Trading Journal';
+      document.getElementById('setWelcomingHeader').value = s.welcoming_header || 'Welcome back, Trader';
+      document.getElementById('setWelcomingText').value = s.welcoming_text || 'Execute your plan, master your mind.';
+      const urlInput = document.getElementById('settingsGasUrlInput');
+      if (urlInput) urlInput.value = getGasApiUrl();
+    }
+
+    function toggleTapEditMode() {
+      tapEditEnabled = !tapEditEnabled;
+      document.body.classList.toggle('tap-edit-active', tapEditEnabled);
+      document.getElementById('tapEditModeBtn').innerHTML = `
+        <i data-lucide="edit-3" class="w-3 h-3"></i>
+        <span>Tap-to-Edit: ${tapEditEnabled ? 'ON' : 'OFF'}</span>
+      `;
+      refreshIcons();
+      showToast(tapEditEnabled ? 'Mode Tap-to-Edit aktif: ketuk teks judul untuk edit.' : 'Mode Tap-to-Edit dimatikan.', 'info');
+    }
+
+    async function promptInlineEdit(settingKey, labelName) {
+      if (!tapEditEnabled) return;
+      const currentVal = APP_STATE.settings[settingKey] || '';
+      const newVal = prompt(`Ubah ${labelName}:`, currentVal);
+      if (newVal === null || newVal.trim() === '' || newVal === currentVal) return;
+
+      try {
+        const updated = await callBackend('updateSettings', { [settingKey]: newVal.trim() }, 'Menyimpan teks ke Spreadsheet...');
+        applyAppState(updated);
+        showToast(`${labelName} diperbarui!`, 'success');
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION
+    // =========================================================================
+    function navigateTo(viewName) {
+      activeView = viewName;
+      ['home', 'portofolio', 'psychology', 'news', 'settings'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-nav') === viewName;
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('bg-white/10', isCurrent);
+        btn.classList.toggle('text-slate-400', !isCurrent);
+      });
+
+      if (viewName === 'portofolio') renderPortfolio();
+      if (viewName === 'psychology') renderPsychology();
+      if (viewName === 'news') renderNews();
+      if (viewName === 'settings') renderSettings();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshIcons();
+    }
+
+    function renderAllViews() {
+      renderHome();
+      renderPortfolio();
+      renderPsychology();
+      renderNews();
+      renderSettings();
+    }
+
+    // =========================================================================
+    // 4. RENDER HOME
+    // =========================================================================
+    function renderHome() {
+      const wallets = APP_STATE.wallets || [];
+      const trades = APP_STATE.trades || [];
+      const news = APP_STATE.news_48h || [];
+
+      // Wallet Pills
+      const pillsContainer = document.getElementById('homeWalletPills');
+      if (wallets.length === 0) {
+        pillsContainer.innerHTML = `<button onclick="navigateTo('settings')" class="chrome-pill px-3 py-1.5 rounded-full text-xs text-champagne">+ Buat Dompet Trading</button>`;
+      } else {
+        pillsContainer.innerHTML = wallets.map(w => {
+          const isActive = w.wallet_id === selectedHomeWalletId;
+          const avatarHtml = w.wallet_pp_url
+            ? `<img src="${escapeHtml(w.wallet_pp_url)}" class="w-4 h-4 rounded-full object-cover" />`
+            : `<span class="w-4 h-4 rounded-full bg-purple-500/40 flex items-center justify-center text-[9px] font-bold">${escapeHtml(w.wallet_name.charAt(0))}</span>`;
+          return `
+            <button onclick="selectHomeWallet('${w.wallet_id}')" class="px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs whitespace-nowrap transition ${isActive ? 'bg-white text-void font-semibold shadow' : 'bento-card text-slate-300 hover:text-white'}">
+              ${avatarHtml}
+              <span>${escapeHtml(w.wallet_name)}</span>
+              <span class="font-mono text-[9px] opacity-70">${escapeHtml(w.currency || 'USD')}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Total Equity & Growth
+      const uniqueCurrencies = [...new Set(wallets.map(w => w.currency || 'USD'))];
+      const singleCurrency = uniqueCurrencies.length === 1 ? uniqueCurrencies[0] : 'USD';
+
+      const totalInit = wallets.reduce((acc, w) => {
+        const val = Number(w.initial_balance || 0);
+        if (uniqueCurrencies.length <= 1) return acc + val;
+        return acc + toUsdEquivalent(val, w.currency);
+      }, 0);
+
+      const totalEq = wallets.reduce((acc, w) => {
+        const val = Number(w.current_equity || 0);
+        if (uniqueCurrencies.length <= 1) return acc + val;
+        return acc + toUsdEquivalent(val, w.currency);
+      }, 0);
+
+      const growthPct = totalInit > 0 ? (((totalEq - totalInit) / totalInit) * 100) : 0;
+
+      document.getElementById('homeTotalEquity').textContent = formatCurrency(totalEq, singleCurrency);
+      document.getElementById('homeWalletCountLabel').textContent = uniqueCurrencies.length > 1
+        ? `${wallets.length} Dompet (Mix ≈ USD)`
+        : `${wallets.length} Dompet Aktif`;
+      const growthBadge = document.getElementById('totalGrowthBadge');
+      growthBadge.textContent = `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(1)}%`;
+      growthBadge.className = `font-mono text-[10px] px-1.5 py-0.5 rounded-md ${growthPct >= 0 ? 'bg-mint/15 text-mint' : 'bg-coral/15 text-coral'}`;
+
+      // Active Wallet Bento Card
+      const activeWallet = wallets.find(w => w.wallet_id === selectedHomeWalletId) || wallets[0];
+      if (activeWallet) {
+        const wCur = activeWallet.currency || 'USD';
+        const wPnl = Number(activeWallet.current_equity) - Number(activeWallet.initial_balance);
+        document.getElementById('activeWalletCardName').textContent = activeWallet.wallet_name;
+        document.getElementById('activeWalletCardEquity').textContent = formatCurrency(activeWallet.current_equity, wCur);
+        document.getElementById('activeWalletCardPnl').textContent = `PnL: ${wPnl >= 0 ? '+' : ''}${formatCurrency(wPnl, wCur)}`;
+        document.getElementById('activeWalletCurrencyBadge').textContent = `MT5 • ${wCur}`;
+        const avEl = document.getElementById('activeWalletCardAvatar');
+        avEl.innerHTML = activeWallet.wallet_pp_url
+          ? `<img src="${escapeHtml(activeWallet.wallet_pp_url)}" class="w-full h-full object-cover" />`
+          : escapeHtml(activeWallet.wallet_name.charAt(0).toUpperCase());
+      } else {
+        document.getElementById('activeWalletCardName').textContent = 'Belum Ada Dompet';
+        document.getElementById('activeWalletCardEquity').textContent = '$0.00';
+        document.getElementById('activeWalletCardPnl').textContent = 'Tambah di Settings';
+        document.getElementById('activeWalletCurrencyBadge').textContent = 'USD';
+      }
+
+      // 4 History Trade Terbaru
+      const recentTrades = trades.slice(0, 4);
+      const recentListEl = document.getElementById('homeRecentTradesList');
+      if (recentTrades.length === 0) {
+        recentListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada riwayat trade. Klik <b>Catat Trade</b> untuk mulai.</p>`;
+      } else {
+        recentListEl.innerHTML = recentTrades.map(t => renderTradeRowHtml(t)).join('');
+      }
+
+      // 3 Upcoming News
+      const upcomingNews = news.slice(0, 3);
+      const newsListEl = document.getElementById('homeUpcomingNewsList');
+      if (upcomingNews.length === 0) {
+        newsListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Tidak ada jadwal berita Gold/US dalam 48 jam ke depan.</p>`;
+      } else {
+        newsListEl.innerHTML = upcomingNews.map(n => {
+          const isBuy = String(n.conclusion_bias).toUpperCase().includes('BUY');
+          return `
+            <div onclick="navigateTo('news')" class="p-3 rounded-2xl bg-black/35 border border-white/10 hover:border-purple-400/40 transition cursor-pointer flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200">${escapeHtml(n.category)}</span>
+                  <span class="font-mono text-[10px] text-slate-400">${formatCountdown(n.event_timestamp)}</span>
+                </div>
+                <p class="text-xs font-medium text-white truncate mt-1">${escapeHtml(n.title)}</p>
+              </div>
+              <span class="shrink-0 font-mono text-[10px] font-bold px-2.5 py-1 rounded-full ${isBuy ? 'bg-mint/15 text-mint border border-mint/30' : 'bg-coral/15 text-coral border border-coral/30'}">
+                ${isBuy ? 'BUY' : 'SELL'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectHomeWallet(walletId) {
+      selectedHomeWalletId = walletId;
+      renderHome();
+    }
+
+    function renderTradeRowHtml(t) {
+      const isProfit = Number(t.pnl) >= 0;
+      const isBuy = String(t.direction).toUpperCase() === 'BUY';
+      const hasPhoto = Boolean(t.proof_image_url);
+      const wCur = getWalletCurrency(t.wallet_id);
+      return `
+        <div onclick="openTradeDetailModal('${t.trade_id}')" class="p-3 rounded-2xl bg-black/35 border border-white/10 hover:border-purple-400/40 transition cursor-pointer flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl ${isBuy ? 'bg-mint/15 text-mint border-mint/30' : 'bg-coral/15 text-coral border-coral/30'} border flex flex-col items-center justify-center shrink-0">
+              <span class="font-mono text-[10px] font-bold">${escapeHtml(t.direction)}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-xs text-white">${escapeHtml(t.pair)}</span>
+                <span class="font-mono text-[10px] text-slate-400">${t.lot_size} Lot</span>
+                <span class="font-mono text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-purple-200">R:R ${escapeHtml(t.rr_ratio || '1:0')}</span>
+                ${hasPhoto ? `<i data-lucide="image" class="w-3 h-3 text-champagne"></i>` : ''}
+              </div>
+              <p class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(t.mood)} • ${formatShortDate(t.created_at)}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono text-xs font-bold ${isProfit ? 'text-mint' : 'text-coral'}">
+              ${isProfit ? '+' : ''}${formatCurrency(t.pnl, wCur)}
+            </div>
+            <span class="font-mono text-[9px] text-slate-500">Bedah →</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RENDER PORTOFOLIO
+    // =========================================================================
+    function setPortfolioTimeframe(tf) {
+      portfolioTimeframe = tf;
+      renderPortfolio();
+    }
+
+    function renderPortfolio() {
+      const walletSelect = document.getElementById('portfolioWalletFilter');
+      const prevWalletVal = walletSelect.value;
+      walletSelect.innerHTML = `<option value="ALL">Semua Dompet (${APP_STATE.wallets.length})</option>` +
+        APP_STATE.wallets.map(w => `<option value="${w.wallet_id}">${escapeHtml(w.wallet_name)} (${escapeHtml(w.currency || 'USD')})</option>`).join('');
+      if ([...walletSelect.options].some(o => o.value === prevWalletVal)) {
+        walletSelect.value = prevWalletVal;
+      }
+
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tf') === portfolioTimeframe;
+        btn.className = `tf-btn flex-1 py-2 px-3 rounded-xl font-mono text-[11px] transition whitespace-nowrap ${
+          active ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold shadow' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      const monthlyWrap = document.getElementById('monthlySelectorWrap');
+      const yearlyWrap = document.getElementById('yearlySelectorWrap');
+      monthlyWrap.classList.toggle('hidden', portfolioTimeframe !== 'monthly');
+      yearlyWrap.classList.toggle('hidden', portfolioTimeframe !== 'yearly');
+
+      if (portfolioTimeframe === 'monthly') {
+        const months = APP_STATE.calendar_meta.monthly_options || [];
+        document.getElementById('monthlyPillsContainer').innerHTML = months.map(m => {
+          const isSel = Number(m.month_index) === Number(selectedMonthIndex);
+          return `
+            <button onclick="selectPortfolioMonth(${m.month_index})" class="py-1.5 rounded-lg font-mono text-[11px] transition ${
+              isSel ? 'bg-purple-600 text-white font-bold shadow' : (m.is_current ? 'border border-champagne/50 text-champagne' : 'bg-white/5 text-slate-300 hover:bg-white/10')
+            }">
+              ${escapeHtml(m.code)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (portfolioTimeframe === 'yearly') {
+        const years = APP_STATE.calendar_meta.active_years || [new Date().getFullYear()];
+        document.getElementById('yearlyPillsContainer').innerHTML = years.map(yr => {
+          const isSel = Number(yr) === Number(selectedYear);
+          return `
+            <button onclick="selectPortfolioYear(${yr})" class="px-4 py-1.5 rounded-xl font-mono text-xs transition ${
+              isSel ? 'bg-purple-600 text-white font-bold shadow' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+            }">
+              ${yr}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const walletFilter = walletSelect.value;
+      const now = new Date();
+      const filteredTrades = (APP_STATE.trades || []).filter(t => {
+        if (walletFilter !== 'ALL' && String(t.wallet_id) !== String(walletFilter)) return false;
+        const d = new Date(t.created_at);
+        if (isNaN(d.getTime())) return true;
+
+        if (portfolioTimeframe === 'daily') return d.toDateString() === now.toDateString();
+        if (portfolioTimeframe === 'weekly') {
+          const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+          return diffDays >= 0 && diffDays <= 7;
+        }
+        if (portfolioTimeframe === 'monthly') return (d.getMonth() + 1) === Number(selectedMonthIndex);
+        if (portfolioTimeframe === 'yearly') return d.getFullYear() === Number(selectedYear);
+        return true;
+      });
+
+      const uniqueCurrencies = [...new Set((APP_STATE.wallets || []).map(w => w.currency || 'USD'))];
+      const activeDisplayCur = walletFilter !== 'ALL'
+        ? getWalletCurrency(walletFilter)
+        : (uniqueCurrencies.length === 1 ? uniqueCurrencies[0] : 'USD');
+
+      document.getElementById('portfolioChartCurrencyLabel').textContent = activeDisplayCur;
+
+      const filteredPnl = filteredTrades.reduce((sum, t) => {
+        const val = Number(t.pnl || 0);
+        if (walletFilter !== 'ALL' || uniqueCurrencies.length <= 1) return sum + val;
+        return sum + toUsdEquivalent(val, getWalletCurrency(t.wallet_id));
+      }, 0);
+
+      const allTradesPnl = (APP_STATE.trades || []).reduce((sum, t) => {
+        const val = Number(t.pnl || 0);
+        if (uniqueCurrencies.length <= 1) return sum + val;
+        return sum + toUsdEquivalent(val, getWalletCurrency(t.wallet_id));
+      }, 0);
+
+      const pnlEl = document.getElementById('portfolioFilteredPnl');
+      pnlEl.textContent = `${filteredPnl >= 0 ? '+' : ''}${formatCurrency(filteredPnl, activeDisplayCur)}`;
+      pnlEl.className = `font-serif italic text-2xl sm:text-3xl mt-1 truncate ${filteredPnl >= 0 ? 'text-mint' : 'text-coral'}`;
+      document.getElementById('portfolioTradeCount').textContent = `${filteredTrades.length} Transaksi`;
+
+      const allCur = uniqueCurrencies.length === 1 ? uniqueCurrencies[0] : 'USD';
+      const allPnlEl = document.getElementById('portfolioAllWalletsPnl');
+      allPnlEl.textContent = `${allTradesPnl >= 0 ? '+' : ''}${formatCurrency(allTradesPnl, allCur)}`;
+      allPnlEl.className = `font-serif italic text-2xl sm:text-3xl mt-1 truncate ${allTradesPnl >= 0 ? 'text-white' : 'text-coral'}`;
+
+      let validRRCount = 0;
+      let totalRRVal = 0;
+      filteredTrades.forEach(t => {
+        const parts = String(t.rr_ratio || '').split(':');
+        if (parts.length === 2 && !isNaN(Number(parts[1])) && Number(parts[1]) !== 0) {
+          totalRRVal += Number(parts[1]);
+          validRRCount++;
+        }
+      });
+      const avgRR = validRRCount > 0 ? (totalRRVal / validRRCount).toFixed(2) : '0.00';
+      document.getElementById('portfolioAvgRR').textContent = `Avg R:R — 1 : ${avgRR}`;
+
+      const breakdownEl = document.getElementById('walletBreakdownList');
+      if (APP_STATE.wallets.length === 0) {
+        breakdownEl.innerHTML = `<p class="text-xs text-slate-400">Belum ada dompet.</p>`;
+      } else {
+        breakdownEl.innerHTML = APP_STATE.wallets.map(w => {
+          const wTrades = (APP_STATE.trades || []).filter(t => t.wallet_id === w.wallet_id);
+          const wPnl = wTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+          const wCur = w.currency || 'USD';
+          return `
+            <div class="p-2.5 rounded-xl bg-black/35 border border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-6 h-6 rounded-full bg-purple-500/30 overflow-hidden flex items-center justify-center text-[10px] font-bold shrink-0">
+                  ${w.wallet_pp_url ? `<img src="${escapeHtml(w.wallet_pp_url)}" class="w-full h-full object-cover" />` : escapeHtml(w.wallet_name.charAt(0))}
+                </div>
+                <span class="text-xs text-white truncate">${escapeHtml(w.wallet_name)}</span>
+              </div>
+              <span class="font-mono text-xs font-semibold ${wPnl >= 0 ? 'text-mint' : 'text-coral'}">
+                ${wPnl >= 0 ? '+' : ''}${formatCurrency(wPnl, wCur)}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const fullListEl = document.getElementById('portfolioFullTradesList');
+      if (filteredTrades.length === 0) {
+        fullListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Tidak ada transaksi pada filter periode ini.</p>`;
+      } else {
+        fullListEl.innerHTML = filteredTrades.map(t => renderTradeRowHtml(t)).join('');
+      }
+
+      renderPortfolioCharts(filteredTrades, walletFilter === 'ALL' && uniqueCurrencies.length > 1);
+      refreshIcons();
+    }
+
+    function selectPortfolioMonth(mIdx) {
+      selectedMonthIndex = mIdx;
+      renderPortfolio();
+    }
+
+    function selectPortfolioYear(yr) {
+      selectedYear = yr;
+      renderPortfolio();
+    }
+
+    function renderPortfolioCharts(trades, normalizeToUsd = false) {
+      const chrono = [...trades].reverse();
+      let running = 0;
+      const labels = chrono.length > 0 ? chrono.map((t, i) => `#${i + 1} ${t.pair}`) : ['Start'];
+      const points = chrono.length > 0 ? chrono.map(t => {
+        const val = normalizeToUsd ? toUsdEquivalent(t.pnl, getWalletCurrency(t.wallet_id)) : Number(t.pnl || 0);
+        running += val;
+        return Number(running.toFixed(2));
+      }) : [0];
+
+      const ctxEq = document.getElementById('portfolioEquityChart').getContext('2d');
+      if (equityChartInstance) equityChartInstance.destroy();
+
+      const grad = ctxEq.createLinearGradient(0, 0, 0, 200);
+      grad.addColorStop(0, 'rgba(147, 51, 234, 0.45)');
+      grad.addColorStop(1, 'rgba(6, 4, 12, 0.0)');
+
+      equityChartInstance = new Chart(ctxEq, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Cumulative PnL',
+            data: points,
+            borderColor: '#A855F7',
+            backgroundColor: grad,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#FDE68A'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+
+      const wins = trades.filter(t => Number(t.pnl) > 0).length;
+      const losses = trades.filter(t => Number(t.pnl) < 0).length;
+      const totalDecided = wins + losses;
+      const winRate = totalDecided > 0 ? Math.round((wins / totalDecided) * 100) : 0;
+
+      document.getElementById('winRateCenterText').innerHTML = `
+        <span class="font-serif italic text-2xl text-white">${winRate}%</span>
+        <span class="font-mono text-[9px] text-slate-400">WIN RATE</span>
+      `;
+
+      const ctxDonut = document.getElementById('winLossDonutChart').getContext('2d');
+      if (donutChartInstance) donutChartInstance.destroy();
+
+      donutChartInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Win', 'Loss'],
+          datasets: [{
+            data: totalDecided > 0 ? [wins, losses] : [1, 0],
+            backgroundColor: totalDecided > 0 ? ['#34D399', '#FB7185'] : ['rgba(255,255,255,0.1)', 'transparent'],
+            borderWidth: 0,
+            cutout: '74%'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDER PSYCHOLOGY
+    // =========================================================================
+    function renderPsychology() {
+      const psy = APP_STATE.psychology || { checklist: [], calming_texts: [] };
+      const alertText = APP_STATE.settings.overtrade_alert_text || 'Hindari revenge trade, overtrade, dan FOMO.';
+      document.getElementById('overtradeAlertTitle').textContent = alertText;
+
+      const calmingBox = document.getElementById('calmingTextScrollBox');
+      const calmList = psy.calming_texts || [];
+      calmingBox.innerHTML = calmList.length > 0
+        ? calmList.map(c => `<p class="mb-2">${escapeHtml(c.content)}</p>`).join('')
+        : `<p>Tarik napas perlahan, evaluasi setup dengan kepala dingin, dan jangan pernah memaksakan entry saat emosi tidak stabil.</p>`;
+
+      startCalmingReadCountdown();
+
+      const checklist = psy.checklist || [];
+      const checkedCount = checklist.filter(c => c.is_checked).length;
+      const pct = checklist.length > 0 ? Math.round((checkedCount / checklist.length) * 100) : 0;
+
+      document.getElementById('checklistScoreBadge').textContent = `${pct}% Ready`;
+      document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+
+      const listContainer = document.getElementById('psychologyChecklistContainer');
+      listContainer.innerHTML = checklist.map(item => `
+        <div class="p-3 rounded-xl bg-black/35 border border-white/10 flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" ${item.is_checked ? 'checked' : ''} onchange="handleToggleChecklist('${item.item_id}', this.checked)" class="w-4 h-4 rounded accent-purple-500" />
+            <span class="text-xs ${item.is_checked ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(item.content)}</span>
+          </label>
+          <button onclick="handleDeleteChecklist('${item.item_id}')" class="text-slate-500 hover:text-rose-400 transition" title="Hapus item">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+
+      renderMoodChart();
+      refreshIcons();
+    }
+
+    function startCalmingReadCountdown() {
+      const alertCard = document.getElementById('overtradeAlertCard');
+      if (alertCard.classList.contains('hidden')) return;
+
+      calmingTimerDone = false;
+      calmingScrolledDone = false;
+      updateCloseOvertradeButtonState();
+
+      if (calmingCountdownInterval) clearInterval(calmingCountdownInterval);
+      let secondsLeft = 8;
+      const timerBadge = document.getElementById('calmingTimerBadge');
+      timerBadge.textContent = `Baca ${secondsLeft}d...`;
+
+      const scrollBox = document.getElementById('calmingTextScrollBox');
+      if (scrollBox.scrollHeight <= scrollBox.clientHeight + 4) {
+        calmingScrolledDone = true;
+      }
+
+      calmingCountdownInterval = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          clearInterval(calmingCountdownInterval);
+          calmingTimerDone = true;
+          timerBadge.textContent = '✓ Selesai Dibaca';
+          timerBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-mint/20 text-mint';
+          updateCloseOvertradeButtonState();
+        } else {
+          timerBadge.textContent = `Baca ${secondsLeft}d...`;
+        }
+      }, 1000);
+    }
+
+    function checkCalmingScroll() {
+      const box = document.getElementById('calmingTextScrollBox');
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 6) {
+        calmingScrolledDone = true;
+        updateCloseOvertradeButtonState();
+      }
+    }
+
+    function updateCloseOvertradeButtonState() {
+      const btn = document.getElementById('closeOvertradeBtn');
+      const hint = document.getElementById('calmingRequirementHint');
+      if (calmingTimerDone && calmingScrolledDone) {
+        btn.disabled = false;
+        btn.className = 'px-4 py-2 rounded-xl font-mono text-xs font-semibold bg-white text-void hover:bg-champagne cursor-pointer transition shadow';
+        hint.textContent = 'Kamu sudah membaca panduan calming down. Tombol Close aktif.';
+      } else {
+        btn.disabled = true;
+        btn.className = 'px-4 py-2 rounded-xl font-mono text-xs font-semibold bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed transition';
+      }
+    }
+
+    function closeOvertradeAlert() {
+      if (!calmingTimerDone || !calmingScrolledDone) return;
+      document.getElementById('overtradeAlertCard').classList.add('hidden');
+    }
+
+    function resetOvertradeAlert() {
+      document.getElementById('overtradeAlertCard').classList.remove('hidden');
+      startCalmingReadCountdown();
+    }
+
+    async function handleToggleChecklist(itemId, isChecked) {
+      try {
+        const updated = await callBackend('toggleChecklist', { item_id: itemId, is_checked: isChecked }, 'Memperbarui checklist...');
+        applyAppState(updated);
+      } catch (e) {}
+    }
+
+    async function handleAddChecklist(e) {
+      e.preventDefault();
+      const input = document.getElementById('newChecklistInput');
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        const updated = await callBackend('savePsychologyItem', { type: 'CHECKLIST', content: text }, 'Menambah checklist...');
+        input.value = '';
+        applyAppState(updated);
+      } catch (e) {}
+    }
+
+    async function handleDeleteChecklist(itemId) {
+      try {
+        const updated = await callBackend('deletePsychologyItem', { item_id: itemId }, 'Menghapus item...');
+        applyAppState(updated);
+      } catch (e) {}
+    }
+
+    function renderMoodChart() {
+      const moodTotals = {};
+      (APP_STATE.trades || []).forEach(t => {
+        const m = t.mood || 'Netral';
+        moodTotals[m] = (moodTotals[m] || 0) + Number(t.pnl || 0);
+      });
+
+      const labels = Object.keys(moodTotals).length > 0 ? Object.keys(moodTotals) : ['Tenang', 'Percaya Diri', 'Ragu', 'FOMO', 'Emosi'];
+      const values = Object.keys(moodTotals).length > 0 ? labels.map(l => Number(moodTotals[l].toFixed(2))) : [0, 0, 0, 0, 0];
+      const colors = values.map(v => v >= 0 ? 'rgba(52, 211, 153, 0.78)' : 'rgba(251, 113, 133, 0.78)');
+
+      const ctx = document.getElementById('pnlByMoodChart').getContext('2d');
+      if (moodChartInstance) moodChartInstance.destroy();
+
+      moodChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'PnL by Mood',
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#CBD5E1', font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER NEWS
+    // =========================================================================
+    function toggleAddNewsForm() {
+      document.getElementById('addNewsForm').classList.toggle('hidden');
+    }
+
+    function renderNews() {
+      const container = document.getElementById('newsCardsContainer');
+      const nowMs = Date.now();
+      const activeNews = (APP_STATE.news_48h || []).filter(n => new Date(n.event_timestamp).getTime() > nowMs);
+
+      if (activeNews.length === 0) {
+        container.innerHTML = `
+          <div class="bento-card p-6 text-center">
+            <p class="text-xs text-slate-300">Belum ada berita Gold / US aktif dalam 48 jam ke depan.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Berita yang telah melewati jam rilis otomatis terhapus dari aplikasi & Spreadsheet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = activeNews.map(n => {
+        const isBuy = String(n.conclusion_bias).toUpperCase().includes('BUY');
+        return `
+          <div class="bento-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md ${n.category === 'GOLD' ? 'bg-champagne/20 text-champagne' : 'bg-indigo-500/25 text-indigo-200'}">
+                  ${escapeHtml(n.category)}
+                </span>
+                <span class="font-mono text-[11px] text-purple-300">${formatCountdown(n.event_timestamp)}</span>
+              </div>
+              <button onclick="handleDeleteNews('${n.news_id}')" class="text-slate-500 hover:text-rose-400 transition" title="Hapus berita">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <h3 class="text-sm font-semibold text-white">${escapeHtml(n.title)}</h3>
+
+            <div class="p-3 rounded-xl bg-black/35 border border-white/10 space-y-1.5 text-xs">
+              <p class="text-slate-300"><strong class="text-white">Keterangan:</strong> ${escapeHtml(n.description)}</p>
+              <p class="text-slate-300"><strong class="text-white">Kondisi US & Dunia:</strong> ${escapeHtml(n.macro_context)}</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="font-mono text-[10px] text-slate-400">Sentimen: <strong class="text-white">${escapeHtml(n.market_sentiment)}</strong></span>
+              <span class="font-mono text-[11px] font-bold px-3 py-1 rounded-full ${isBuy ? 'bg-mint/15 text-mint border border-mint/35' : 'bg-coral/15 text-coral border border-coral/35'}">
+                ${escapeHtml(n.conclusion_bias)}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    async function handleCreateNews(e) {
+      e.preventDefault();
+      const payload = {
+        category: document.getElementById('newsCategoryInput').value,
+        event_timestamp: document.getElementById('newsTimeInput').value,
+        title: document.getElementById('newsTitleInput').value,
+        description: document.getElementById('newsDescInput').value,
+        market_sentiment: document.getElementById('newsSentimentInput').value,
+        macro_context: document.getElementById('newsMacroInput').value,
+        conclusion_bias: document.getElementById('newsBiasSelect').value
+      };
+      try {
+        const updated = await callBackend('saveNews', payload, 'Menyimpan jadwal news...');
+        e.target.reset();
+        toggleAddNewsForm();
+        applyAppState(updated);
+        showToast('Berita ditambahkan ke radar 48 jam!', 'success');
+      } catch (err) {}
+    }
+
+    async function handleDeleteNews(newsId) {
+      try {
+        const updated = await callBackend('deleteNews', { news_id: newsId }, 'Menghapus news...');
+        applyAppState(updated);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 8. RENDER SETTINGS & SEPARATED DELETE CACHE / DELETE DATA
+    // =========================================================================
+    function renderSettings() {
+      const wallets = APP_STATE.wallets || [];
+      const pairs = APP_STATE.pairs || [];
+
+      document.getElementById('walletQuotaBadge').textContent = `${wallets.length} / 15 Dompet`;
+      document.getElementById('pairQuotaBadge').textContent = `${pairs.length} / 20 Pair`;
+
+      document.getElementById('settingsWalletsList').innerHTML = wallets.map(w => {
+        const wCur = w.currency || 'USD';
+        return `
+          <div class="p-3 rounded-xl bg-black/35 border border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-purple-600/30 overflow-hidden flex items-center justify-center text-xs font-bold shrink-0">
+                ${w.wallet_pp_url ? `<img src="${escapeHtml(w.wallet_pp_url)}" class="w-full h-full object-cover" />` : escapeHtml(w.wallet_name.charAt(0))}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-semibold text-white truncate">${escapeHtml(w.wallet_name)}</p>
+                  <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-champagne/15 text-champagne">${escapeHtml(wCur)}</span>
+                </div>
+                <p class="font-mono text-[10px] text-slate-400">Modal: ${formatCurrency(w.initial_balance, wCur)} • Eq: ${formatCurrency(w.current_equity, wCur)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="startEditWallet('${w.wallet_id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[10px] text-white hover:bg-white/20">Edit</button>
+              <button onclick="handleDeleteWallet('${w.wallet_id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-[10px] text-rose-300 hover:bg-rose-500/25">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('settingsPairsList').innerHTML = pairs.map(p => `
+        <div class="chrome-pill px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-mono">
+          <span class="text-white">${escapeHtml(p.symbol)}</span>
+          <button onclick="handleDeletePair('${p.pair_id}')" class="text-slate-400 hover:text-rose-400" title="Hapus pair">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveTextSettings() {
+      const payload = {
+        app_title: document.getElementById('setAppTitle').value.trim(),
+        app_subtitle: document.getElementById('setAppSubtitle').value.trim(),
+        welcoming_header: document.getElementById('setWelcomingHeader').value.trim(),
+        welcoming_text: document.getElementById('setWelcomingText').value.trim()
+      };
+      try {
+        const updated = await callBackend('updateSettings', payload, 'Menyimpan pengaturan...');
+        applyAppState(updated);
+        showToast('Pengaturan teks & tampilan tersimpan!', 'success');
+      } catch (e) {}
+    }
+
+    async function setBgPreset(mode) {
+      try {
+        const updated = await callBackend('updateSettings', { bg_mode: mode, bg_value: '' }, 'Mengubah tema background...');
+        applyAppState(updated);
+        showToast('Tema background diperbarui!', 'success');
+      } catch (e) {}
+    }
+
+    async function handleMediaUpload(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = await readImageFileAsBase64(file);
+        const updated = await callBackend('uploadProfileOrBgMedia', {
+          target,
+          photo_base64: parsed.base64,
+          photo_mime: parsed.mime
+        }, 'Mengunggah gambar ke Google Drive...');
+        applyAppState(updated);
+        showToast('Gambar berhasil diperbarui!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+      event.target.value = '';
+    }
+
+    async function removeMedia(target) {
+      try {
+        const updated = await callBackend('uploadProfileOrBgMedia', { target, remove: true }, 'Menghapus media...');
+        applyAppState(updated);
+        showToast('Media dihapus.', 'info');
+      } catch (e) {}
+    }
+
+    function previewWalletPpName(input) {
+      const f = input.files[0];
+      document.getElementById('walletPpFileLabel').textContent = f ? f.name.slice(0, 18) : 'Pilih PP Dompet (Opsional)';
+    }
+
+    function startEditWallet(walletId) {
+      const w = APP_STATE.wallets.find(item => item.wallet_id === walletId);
+      if (!w) return;
+      document.getElementById('editWalletId').value = w.wallet_id;
+      document.getElementById('walletNameInput').value = w.wallet_name;
+      document.getElementById('walletCurrencyInput').value = w.currency || 'USD';
+      document.getElementById('walletBalanceInput').value = w.initial_balance;
+      document.getElementById('walletFormModeTitle').textContent = `Edit Dompet: ${w.wallet_name}`;
+      document.getElementById('cancelEditWalletBtn').classList.remove('hidden');
+    }
+
+    function resetWalletForm() {
+      document.getElementById('walletForm').reset();
+      document.getElementById('editWalletId').value = '';
+      document.getElementById('walletCurrencyInput').value = 'USD';
+      document.getElementById('walletFormModeTitle').textContent = '+ Tambah Dompet Baru';
+      document.getElementById('walletPpFileLabel').textContent = 'Pilih PP Dompet (Opsional)';
+      document.getElementById('cancelEditWalletBtn').classList.add('hidden');
+    }
+
+    async function handleSaveWallet(e) {
+      e.preventDefault();
+      const payload = {
+        wallet_id: document.getElementById('editWalletId').value || undefined,
+        wallet_name: document.getElementById('walletNameInput').value,
+        currency: document.getElementById('walletCurrencyInput').value,
+        initial_balance: document.getElementById('walletBalanceInput').value
+      };
+
+      const ppFile = document.getElementById('walletPpInput').files[0];
+      if (ppFile) {
+        try {
+          const parsed = await readImageFileAsBase64(ppFile);
+          payload.pp_base64 = parsed.base64;
+          payload.pp_mime = parsed.mime;
+        } catch (err) {
+          return showToast(err.message, 'error');
+        }
+      }
+
+      try {
+        const updated = await callBackend('saveWallet', payload, 'Menyimpan dompet trading...');
+        resetWalletForm();
+        applyAppState(updated);
+        showToast('Dompet trading berhasil disimpan!', 'success');
+      } catch (e) {}
+    }
+
+    async function handleDeleteWallet(walletId) {
+      if (!confirm('Hapus dompet trading ini dari aplikasi dan Spreadsheet?')) return;
+      try {
+        const updated = await callBackend('deleteWallet', { wallet_id: walletId }, 'Menghapus dompet...');
+        applyAppState(updated);
+        showToast('Dompet dihapus.', 'info');
+      } catch (e) {}
+    }
+
+    async function handleAddPair(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPairInput');
+      const sym = input.value.trim().toUpperCase();
+      if (!sym) return;
+      try {
+        const updated = await callBackend('addPair', { symbol: sym }, 'Menambahkan pair MT5...');
+        input.value = '';
+        applyAppState(updated);
+        showToast(`Pair ${sym} ditambahkan!`, 'success');
+      } catch (e) {}
+    }
+
+    async function handleDeletePair(pairId) {
+      try {
+        const updated = await callBackend('deletePair', { pair_id: pairId }, 'Menghapus pair...');
+        applyAppState(updated);
+      } catch (e) {}
+    }
+
+    /**
+     * FITUR A: HAPUS CACHE SAJA (Data Google Spreadsheet & Drive tetap aman)
+     */
+    async function confirmClearCacheOnly() {
+      if (!confirm('Hapus cache browser & cache server Apps Script sekarang? Data di Google Spreadsheet tetap aman dan akan dimuat ulang.')) return;
+      try {
+        const savedGasUrl = localStorage.getItem('CELESTIAL_GAS_URL');
+        localStorage.clear();
+        if (savedGasUrl) localStorage.setItem('CELESTIAL_GAS_URL', savedGasUrl);
+        sessionStorage.clear();
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map(name => caches.delete(name)));
+        }
+        pendingCreateProof = null;
+        portfolioTimeframe = 'all';
+        const updated = await callBackend('clearServerCache', {}, 'Membersihkan cache & menyinkronkan ulang...');
+        applyAppState(updated);
+        showToast('Cache bersih! Data berhasil dimuat ulang dari Spreadsheet.', 'success');
+      } catch (e) {}
+    }
+
+    /**
+     * FITUR B: HAPUS DATA HISTORY TRADE SAJA (Permanen di Spreadsheet & Drive)
+     */
+    async function confirmDeleteDataOnly() {
+      if (!confirm('PERINGATAN PERMANEN: Semua riwayat transaksi (Trades) dan foto bukti akan dihapus dari Google Spreadsheet & Drive, dan equity dompet direset ke modal awal. Pengaturan, dompet, & pair tetap tersimpan. Lanjutkan?')) return;
+      try {
+        const updated = await callBackend('deleteAllTradeData', {}, 'Menghapus permanen seluruh data history trade...');
+        applyAppState(updated);
+        showToast('Seluruh data history trade berhasil dihapus!', 'success');
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 9. MODAL CATAT TRADE & AUTO R:R CALCULATION
+    // =========================================================================
+    function openTradeModal() {
+      if (!APP_STATE.wallets || APP_STATE.wallets.length === 0) {
+        showToast('Buat minimal 1 dompet trading dulu di Settings.', 'error');
+        return navigateTo('settings');
+      }
+
+      const wSelect = document.getElementById('tradeWalletSelect');
+      wSelect.innerHTML = APP_STATE.wallets.map(w => {
+        const wCur = w.currency || 'USD';
+        return `<option value="${w.wallet_id}" ${w.wallet_id === selectedHomeWalletId ? 'selected' : ''}>${escapeHtml(w.wallet_name)} (${formatCurrency(w.current_equity, wCur)})</option>`;
+      }).join('');
+
+      const pSelect = document.getElementById('tradePairSelect');
+      pSelect.innerHTML = (APP_STATE.pairs || []).map(p =>
+        `<option value="${escapeHtml(p.symbol)}">${escapeHtml(p.symbol)}</option>`
+      ).join('');
+
+      document.getElementById('createTradeForm').reset();
+      if (selectedHomeWalletId) wSelect.value = selectedHomeWalletId;
+      updateTradeModalCurrencyLabel();
+
+      setTradeDirection('BUY');
+      document.getElementById('tradeStrategyInput').value = '';
+      document.getElementById('tradeNoteInput').value = '';
+      document.getElementById('tradeMoodInput').value = '';
+      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('border-purple-400', 'bg-purple-600/35', 'text-white'));
+      clearCreateProofFile();
+      updateLiveRRPreview();
+
+      document.getElementById('tradeModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function updateTradeModalCurrencyLabel() {
+      const selectedWId = document.getElementById('tradeWalletSelect').value;
+      const cur = getWalletCurrency(selectedWId);
+      document.getElementById('tradePnlCurrencyLabel').textContent = `Hasil PnL (${cur}) *`;
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModal').classList.add('hidden');
+    }
+
+    function setTradeDirection(dir) {
+      document.getElementById('tradeDirectionInput').value = dir;
+      const buyBtn = document.getElementById('dirBuyBtn');
+      const sellBtn = document.getElementById('dirSellBtn');
+      if (dir === 'BUY') {
+        buyBtn.className = 'py-1.5 rounded-lg font-mono text-xs font-bold bg-mint text-void transition';
+        sellBtn.className = 'py-1.5 rounded-lg font-mono text-xs font-bold text-slate-400 transition';
+      } else {
+        sellBtn.className = 'py-1.5 rounded-lg font-mono text-xs font-bold bg-coral text-void transition';
+        buyBtn.className = 'py-1.5 rounded-lg font-mono text-xs font-bold text-slate-400 transition';
+      }
+      updateLiveRRPreview();
+    }
+
+    function updateLiveRRPreview() {
+      const dir = document.getElementById('tradeDirectionInput').value;
+      const entry = parseFloat(document.getElementById('tradeEntryInput').value);
+      const sl = parseFloat(document.getElementById('tradeSlInput').value);
+      const exit = parseFloat(document.getElementById('tradeExitInput').value);
+      const display = document.getElementById('liveAutoRRDisplay');
+
+      if (isNaN(entry) || isNaN(sl) || isNaN(exit) || sl <= 0 || entry <= 0) {
+        display.textContent = '1 : 0';
+        display.className = 'font-mono text-sm font-bold text-slate-300 mt-0.5';
+        return;
+      }
+
+      const risk = dir === 'BUY' ? (entry - sl) : (sl - entry);
+      const reward = dir === 'BUY' ? (exit - entry) : (entry - exit);
+
+      if (risk <= 0) {
+        display.textContent = '1 : 0';
+        display.className = 'font-mono text-sm font-bold text-slate-300 mt-0.5';
+        return;
+      }
+
+      const ratio = reward / risk;
+      display.textContent = `1 : ${ratio.toFixed(2)}`;
+      display.className = `font-mono text-sm font-bold mt-0.5 ${ratio >= 1 ? 'text-mint' : 'text-coral'}`;
+    }
+
+    function selectTradeMood(moodVal) {
+      document.getElementById('tradeMoodInput').value = moodVal;
+      document.querySelectorAll('.mood-chip').forEach(btn => {
+        const active = btn.textContent.includes(moodVal);
+        btn.classList.toggle('border-purple-400', active);
+        btn.classList.toggle('bg-purple-600/35', active);
+        btn.classList.toggle('text-white', active);
+      });
+    }
+
+    async function handleCreateProofPreview(input) {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        const parsed = await readImageFileAsBase64(file);
+        pendingCreateProof = parsed;
+        document.getElementById('createProofPreviewImg').src = parsed.dataUrl;
+        document.getElementById('createProofPreviewWrap').classList.remove('hidden');
+      } catch (err) {
+        showToast(err.message, 'error');
+        input.value = '';
+      }
+    }
+
+    function clearCreateProofFile() {
+      pendingCreateProof = null;
+      document.getElementById('tradeProofFileInput').value = '';
+      document.getElementById('createProofPreviewImg').src = '';
+      document.getElementById('createProofPreviewWrap').classList.add('hidden');
+    }
+
+    async function handleCreateTradeSubmit(e) {
+      e.preventDefault();
+      const mood = document.getElementById('tradeMoodInput').value;
+      if (!mood) {
+        return showToast('Pilih Mood Check terlebih dahulu!', 'error');
+      }
+
+      const payload = {
+        wallet_id: document.getElementById('tradeWalletSelect').value,
+        pair: document.getElementById('tradePairSelect').value,
+        direction: document.getElementById('tradeDirectionInput').value,
+        lot_size: document.getElementById('tradeLotInput').value,
+        entry_price: document.getElementById('tradeEntryInput').value,
+        stop_loss: document.getElementById('tradeSlInput').value,
+        exit_price: document.getElementById('tradeExitInput').value,
+        pnl: document.getElementById('tradePnlInput').value,
+        mood: mood,
+        strategy: document.getElementById('tradeStrategyInput').value,
+        note: document.getElementById('tradeNoteInput').value,
+        photo_base64: pendingCreateProof ? pendingCreateProof.base64 : '',
+        photo_mime: pendingCreateProof ? pendingCreateProof.mime : ''
+      };
+
+      try {
+        const updated = await callBackend('createTrade', payload, 'Mencatat trade & menghitung R:R ke Sheets...');
+        closeTradeModal();
+        applyAppState(updated);
+        showToast('Trade berhasil dicatat & disinkronkan!', 'success');
+      } catch (err) {}
+    }
+
+    // =========================================================================
+    // 10. MODAL BEDAH TRADE & DIRECT PSYCHOLOGICAL ANALYSIS
+    // =========================================================================
+    function openTradeDetailModal(tradeId) {
+      const t = (APP_STATE.trades || []).find(item => String(item.trade_id) === String(tradeId));
+      if (!t) return;
+
+      currentDetailTradeId = t.trade_id;
+      const isProfit = Number(t.pnl) >= 0;
+      const wCur = getWalletCurrency(t.wallet_id);
+
+      document.getElementById('detailTradeIdBadge').textContent = `${t.trade_id} • ${t.mood}`;
+      document.getElementById('detailTradeHeader').textContent = `${t.pair} (${t.direction}) — ${isProfit ? '+' : ''}${formatCurrency(t.pnl, wCur)}`;
+
+      document.getElementById('detailMetricsGrid').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-black/40 border border-white/10">
+          <span class="font-mono text-[9px] text-slate-400">LOT / EQUITY</span>
+          <p class="font-mono text-xs font-semibold text-white mt-0.5 truncate">${t.lot_size} / ${formatCurrency(t.equity_snapshot, wCur)}</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-black/40 border border-white/10">
+          <span class="font-mono text-[9px] text-slate-400">ENTRY → EXIT</span>
+          <p class="font-mono text-xs font-semibold text-white mt-0.5">${t.entry_price} → ${t.exit_price}</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-purple-950/50 border border-purple-400/30">
+          <span class="font-mono text-[9px] text-purple-300">AUTO R:R</span>
+          <p class="font-mono text-xs font-bold text-champagne mt-0.5">${escapeHtml(t.rr_ratio || '1 : 0')}</p>
+        </div>
+      `;
+
+      document.getElementById('detailStrategyText').textContent = t.strategy || '(Tidak ada catatan strategi)';
+      document.getElementById('detailNoteText').textContent = t.note || '(Tidak ada note tambahan)';
+      document.getElementById('detailTimestampText').textContent = formatShortDate(t.created_at);
+
+      const photoContainer = document.getElementById('detailPhotoContainer');
+      const delPhotoBtn = document.getElementById('detailDeletePhotoBtn');
+      if (t.proof_image_url) {
+        photoContainer.innerHTML = `<img src="${escapeHtml(t.proof_image_url)}" alt="Bukti Trade" class="w-full max-h-64 object-contain rounded-xl border border-white/15 mx-auto" />`;
+        delPhotoBtn.classList.remove('hidden');
+      } else {
+        photoContainer.innerHTML = `<p class="text-xs text-slate-500 py-3">Belum ada foto bukti untuk transaksi ini.</p>`;
+        delPhotoBtn.classList.add('hidden');
+      }
+
+      const psychBox = document.getElementById('psychAnalysisResultBox');
+      psychBox.classList.add('hidden');
+      psychBox.innerHTML = '';
+
+      document.getElementById('tradeDetailModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeTradeDetailModal() {
+      document.getElementById('tradeDetailModal').classList.add('hidden');
+      currentDetailTradeId = null;
+    }
+
+    async function runTradePsychologyAnalysis() {
+      if (!currentDetailTradeId) return;
+      try {
+        const res = await callBackend('analyzeTradePsychology', { trade_id: currentDetailTradeId }, 'Menganalisis lot vs equity...');
+        const box = document.getElementById('psychAnalysisResultBox');
+        box.classList.remove('hidden');
+        box.className = `p-3.5 rounded-2xl border text-xs leading-relaxed ${
+          res.is_good
+            ? 'bg-mint/15 border-mint/40 text-emerald-100'
+            : 'bg-coral/15 border-coral/40 text-rose-100'
+        }`;
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-[10px] font-bold uppercase">${res.is_good ? '✓ HEALTHY RISK PROFILE' : '⚠ OVER-LEVERAGE WARNING'}</span>
+            <span class="font-mono text-[10px]">Batas Aman: ${res.recommended_max_lot} Lot</span>
+          </div>
+          <p>${escapeHtml(res.analysis_text)}</p>
+        `;
+      } catch (e) {}
+    }
+
+    async function handleDetailPhotoReplace(event) {
+      const file = event.target.files[0];
+      if (!file || !currentDetailTradeId) return;
+      try {
+        const parsed = await readImageFileAsBase64(file);
+        const updated = await callBackend('updateTradePhoto', {
+          trade_id: currentDetailTradeId,
+          photo_base64: parsed.base64,
+          photo_mime: parsed.mime
+        }, 'Mengunggah foto bukti baru...');
+        applyAppState(updated);
+        openTradeDetailModal(currentDetailTradeId);
+        showToast('Foto bukti berhasil diperbarui!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+      event.target.value = '';
+    }
+
+    async function handleDetailPhotoDelete() {
+      if (!currentDetailTradeId) return;
+      try {
+        const updated = await callBackend('deleteTradePhoto', { trade_id: currentDetailTradeId }, 'Menghapus foto bukti...');
+        applyAppState(updated);
+        openTradeDetailModal(currentDetailTradeId);
+        showToast('Foto bukti dihapus.', 'info');
+      } catch (e) {}
+    }
+
+    async function handleDeleteCurrentTrade() {
+      if (!currentDetailTradeId) return;
+      if (!confirm('Hapus transaksi ini secara permanen dari aplikasi dan Google Sheets?')) return;
+      const targetId = currentDetailTradeId;
+      try {
+        const updated = await callBackend('deleteTrade', { trade_id: targetId }, 'Menghapus trade dari Spreadsheet...');
+        closeTradeDetailModal();
+        applyAppState(updated);
+        showToast('Trade berhasil dihapus dari aplikasi & Spreadsheet.', 'info');
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 11. UTILITIES (MULTI-CURRENCY USC/USD/IDR, FILE VALIDATION, TOAST, LOADER)
+    // =========================================================================
+    function getWalletCurrency(walletId) {
+      const w = (APP_STATE.wallets || []).find(item => String(item.wallet_id) === String(walletId));
+      return w && w.currency ? String(w.currency).toUpperCase() : 'USD';
+    }
+
+    function toUsdEquivalent(amount, currency) {
+      const val = Number(amount) || 0;
+      const cur = String(currency || 'USD').toUpperCase();
+      if (cur === 'USC') return val / 100;
+      if (cur === 'IDR') return val / 16000;
+      return val;
+    }
+
+    function formatCurrency(num, currency = 'USD') {
+      const val = Number(num) || 0;
+      const cur = String(currency || 'USD').toUpperCase();
+      const sign = val < 0 ? '-' : '';
+
+      if (cur === 'IDR') {
+        const absIdr = Math.round(Math.abs(val)).toLocaleString('id-ID');
+        return `${sign}Rp ${absIdr}`;
+      }
+      if (cur === 'USC') {
+        const absUsc = Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `${sign}${absUsc} USC`;
+      }
+      const absUsd = Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${sign}$${absUsd}`;
+    }
+
+    function readImageFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const allowed = ['image/jpeg', 'image/jpg', 'image/png'];
+        if (!allowed.includes(file.type.toLowerCase())) {
+          return reject(new Error('Format foto wajib JPG, JPEG, atau PNG.'));
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          return reject(new Error('Ukuran foto maksimal 10 MB.'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          resolve({
+            dataUrl,
+            base64: dataUrl.split(',')[1],
+            mime: file.type
+          });
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatShortDate(isoStr) {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatCountdown(isoStr) {
+      const diffMs = new Date(isoStr).getTime() - Date.now();
+      if (isNaN(diffMs) || diffMs <= 0) return 'Segera Rilis';
+      const totalMins = Math.floor(diffMs / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return hrs > 0 ? `${hrs}j ${mins}m lagi` : `${mins}m lagi`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showLoader(text) {
+      document.getElementById('loaderText').textContent = text || 'Loading...';
+      const el = document.getElementById('globalLoader');
+      el.classList.remove('hidden', 'opacity-0');
+    }
+
+    function hideLoader() {
+      const el = document.getElementById('globalLoader');
+      el.classList.add('opacity-0');
+      setTimeout(() => el.classList.add('hidden'), 250);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const borderClass = type === 'success' ? 'border-mint/50 text-mint' : (type === 'error' ? 'border-coral/50 text-coral' : 'border-purple-400/50 text-white');
+      toast.className = `pointer-events-auto bento-card px-4 py-3 text-xs font-medium border ${borderClass} shadow-xl transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
