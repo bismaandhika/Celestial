@@ -918,7 +918,7 @@
           </div>
           <div>
             <label class="block font-mono text-[10px] text-slate-400 mb-1">Lot Size *</label>
-            <input type="number" step="0.01" min="0.01" id="tradeLotInput" oninput="handleAutoTradeCalculation(true)" required placeholder="0.10" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+            <input type="number" step="0.01" min="0.01" id="tradeLotInput" oninput="handleAutoTradeCalculation(true)" required placeholder="0.05" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
           </div>
         </div>
 
@@ -926,7 +926,7 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block font-mono text-[10px] text-slate-400 mb-1">Harga Entry *</label>
-            <input type="number" step="any" id="tradeEntryInput" oninput="handleAutoTradeCalculation(true)" required placeholder="3000.00" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+            <input type="number" step="any" id="tradeEntryInput" oninput="handleAutoTradeCalculation(true)" required placeholder="3642" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
           </div>
           <div>
             <label class="block font-mono text-[10px] text-slate-400 mb-1">Stop Loss (SL)</label>
@@ -934,7 +934,7 @@
           </div>
           <div>
             <label class="block font-mono text-[10px] text-slate-400 mb-1">Harga Exit *</label>
-            <input type="number" step="any" id="tradeExitInput" oninput="handleAutoTradeCalculation(true)" required placeholder="3100.00" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
+            <input type="number" step="any" id="tradeExitInput" oninput="handleAutoTradeCalculation(true)" required placeholder="3648" class="w-full px-2.5 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-white" />
           </div>
         </div>
 
@@ -1258,7 +1258,7 @@
       // 1. Selisih harga berdasarkan posisi BUY atau SELL
       const priceDiff = dir === 'BUY' ? (exit - entry) : (entry - exit);
 
-      // 2. Ukuran 1 Pip & Contract Size sesuai Pair MT5
+      // 2. Ukuran 1 Pip & Contract Size standar MT5
       let pipSize = 0.0001;
       let contractSize = 100000;
       let isQuoteJpy = false;
@@ -1266,7 +1266,7 @@
 
       if (sym.includes('XAU') || sym.includes('GOLD')) {
         pipSize = 0.1;
-        contractSize = 100; // 1 lot = 100 oz
+        contractSize = 100; // 1 lot = 100 oz (USD) / 100 cent-oz (USC)
       } else if (sym.includes('XAG') || sym.includes('SILVER')) {
         pipSize = 0.01;
         contractSize = 5000;
@@ -1306,7 +1306,6 @@
         }
       }
 
-      // Jika SL kosong, gunakan rasio berbasis pergerakan Entry -> Exit agar tidak stuck di 1 : 0
       if (!usedSl) {
         if (priceDiff > 0) {
           rrNumeric = 1;
@@ -1320,20 +1319,19 @@
         }
       }
 
-      // 5. Hitung Hasil PnL Otomatis dalam USD lalu konversi ke mata uang dompet
-      let pnlUsd = 0;
+      // 5. Hitung Hasil PnL Otomatis sesuai satuan akun MT5
+      // Catatan MT5 Cent (USC): 0.05 lot pada akun USC = 0.05 Cent-Lot, sehingga 60 pips XAUUSD = 30 USC (bukan 3000 USC)
+      let basePnl = 0;
       if (hasValidLot) {
-        pnlUsd = priceDiff * contractSize * lot;
+        basePnl = priceDiff * contractSize * lot;
         if ((isQuoteJpy || isUsdBase) && exit > 0) {
-          pnlUsd = pnlUsd / exit;
+          basePnl = basePnl / exit;
         }
       }
 
-      let pnlFinal = pnlUsd;
-      if (cur === 'USC') {
-        pnlFinal = pnlUsd * 100; // 1 USD = 100 USC (Cent)
-      } else if (cur === 'IDR') {
-        pnlFinal = pnlUsd * 16000; // 1 USD = Rp 16.000
+      let pnlFinal = basePnl;
+      if (cur === 'IDR') {
+        pnlFinal = basePnl * 16000; // Konversi ke Rupiah jika akun IDR
       }
 
       pnlFinal = Number(pnlFinal.toFixed(2));
@@ -3003,7 +3001,7 @@
         rrModeTag.textContent = calc.hasSl ? '✦ SL-BASED' : '✦ ENTRY/EXIT';
       }
 
-      // 3. Update kolom Hasil PnL otomatis (kecuali user mengedit manual)
+      // 3. Update kolom Hasil PnL otomatis
       if (!isPnlManuallyOverridden) {
         const hasLot = !isNaN(parseFloat(lot)) && parseFloat(lot) > 0;
         if (hasLot) {
