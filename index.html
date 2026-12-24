@@ -178,6 +178,39 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
+  <!-- CELESTIAL MULTI-USER LOGIN -->
+  <div id="loginScreen" class="fixed inset-0 z-[100] bg-[#06040C]/[0.98] backdrop-blur-2xl flex items-center justify-center p-5">
+    <div class="w-full max-w-md bento-card p-6 sm:p-8 border-purple-400/25 shadow-2xl shadow-purple-950/40">
+      <div class="text-center mb-7">
+        <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-600/30">
+          <span class="text-2xl text-white">✦</span>
+        </div>
+        <span class="font-mono text-[10px] tracking-[0.3em] text-purple-300 uppercase">PRIVATE TRADING JOURNAL</span>
+        <h1 class="font-serif italic text-4xl text-white mt-1">Celestial</h1>
+        <p class="text-xs text-slate-400 mt-2">Masuk untuk mengakses ruang trading pribadi Anda.</p>
+      </div>
+      <form id="celestialLoginForm" onsubmit="handleCelestialLogin(event)" class="space-y-3">
+        <div>
+          <label for="loginApiUrl" class="block font-mono text-[10px] text-slate-400 mb-1.5">GOOGLE APPS SCRIPT WEB APP URL</label>
+          <input id="loginApiUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-3 rounded-xl bg-black/45 border border-white/10 font-mono text-[10px] text-white focus:outline-none focus:border-purple-400/60" />
+        </div>
+        <div>
+          <label for="loginUsername" class="block font-mono text-[10px] text-slate-400 mb-1.5">USERNAME</label>
+          <input id="loginUsername" type="text" required autocomplete="username" autocapitalize="none" placeholder="user1" class="w-full px-3.5 py-3 rounded-xl bg-black/45 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-400/60" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block font-mono text-[10px] text-slate-400 mb-1.5">PASSWORD</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full px-3.5 py-3 rounded-xl bg-black/45 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-400/60" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-rose-300 leading-relaxed"></p>
+        <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:brightness-110 text-sm font-semibold text-white shadow-lg shadow-purple-900/30 transition">
+          Masuk ke Celestial <span class="ml-1">↗</span>
+        </button>
+      </form>
+      <p class="text-center text-[10px] text-slate-500 mt-5 leading-relaxed">Sesi login tersimpan di browser/perangkat ini. Data trading tersimpan di database akun masing-masing.</p>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- AUTOMATIC PSYCHOLOGICAL ALERT OVERLAY (> 100% DAILY TARGET)           -->
   <!-- ===================================================================== -->
@@ -809,10 +842,10 @@
         <div class="p-3 rounded-2xl bg-black/35 border border-white/10 space-y-2">
           <span class="text-xs font-semibold text-white flex items-center gap-1.5">
             <i data-lucide="link" class="w-3.5 h-3.5 text-purple-300"></i>
-            <span>Sinkronisasi Google Apps Script (Opsional)</span>
+            <span>Google Apps Script Backend</span>
           </span>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            Secara otomatis data tersimpan aman di browser ini. Jika ingin sinkronisasi ke Google Sheets, masukkan URL Web App (<code class="text-champagne">/exec</code>) di bawah.
+            URL ini digunakan untuk mengakses database Google Sheets akun Anda. Setiap akun memiliki Spreadsheet dan folder media terpisah. Jika URL diganti, Anda perlu login ulang.
           </p>
           <div class="flex gap-2">
             <input type="url" id="settingsGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/10 font-mono text-[11px] text-white" />
@@ -846,6 +879,20 @@
             <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
             <span>Hapus Semua Data History Trade</span>
           </button>
+        </div>
+      </div>
+
+      <div class="bento-card p-4 border-rose-500/25 space-y-3">
+        <div>
+          <h3 class="text-xs font-semibold text-rose-300 uppercase tracking-wider font-mono">5. Account & Session</h3>
+          <p class="text-[11px] text-slate-400 mt-1">Keluar dari akun Celestial pada browser/perangkat ini. Data di Google Sheets tidak akan dihapus.</p>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] text-slate-500 font-mono">SIGNED IN AS</p>
+            <p id="settingsCurrentUsername" class="text-sm font-semibold text-white">-</p>
+          </div>
+          <button onclick="logoutCelestial(true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/30 text-xs font-semibold text-rose-200 transition">Logout</button>
         </div>
       </div>
     </section>
@@ -1088,9 +1135,17 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const DEFAULT_GAS_API_URL = "";
+    const DEFAULT_GAS_API_URL = ""; // Opsional: isi URL /exec di sini agar tidak perlu mengetik saat login.
     const STORAGE_KEY_STATE = "CELESTIAL_LOCAL_STATE_V2";
     const STORAGE_KEY_GAS_URL = "CELESTIAL_GAS_URL";
+    const STORAGE_KEY_SESSION = "CELESTIAL_SESSION_V1";
+    const STORAGE_KEY_USERNAME = "CELESTIAL_USERNAME_V1";
+    let CELESTIAL_SESSION_TOKEN = localStorage.getItem(STORAGE_KEY_SESSION) || "";
+    let CELESTIAL_USERNAME = localStorage.getItem(STORAGE_KEY_USERNAME) || "";
+
+    function getStateStorageKey() {
+      return STORAGE_KEY_STATE + "_" + (CELESTIAL_USERNAME || "guest");
+    }
 
     function getGasApiUrl() {
       if (DEFAULT_GAS_API_URL && DEFAULT_GAS_API_URL.startsWith("https://script.google.com/")) {
@@ -1160,7 +1215,7 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        const raw = localStorage.getItem(getStateStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
@@ -1183,12 +1238,12 @@
 
     function saveLocalState(stateObj) {
       try {
-        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(stateObj));
+        localStorage.setItem(getStateStorageKey(), JSON.stringify(stateObj));
       } catch (e) {}
     }
 
     // Global State
-    let APP_STATE = loadLocalState();
+    let APP_STATE = createDefaultState();
     let isCloudConnected = false;
 
     let activeView = 'home';
@@ -1353,38 +1408,156 @@
     // =========================================================================
     // 1. INITIALIZATION & HYBRID LOCAL / GAS API ENGINE
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       refreshIcons();
-      applyAppState(APP_STATE);
-
-      const apiUrl = getGasApiUrl();
-      if (apiUrl) {
-        syncFromSheets(false);
+      const apiInput = document.getElementById('loginApiUrl');
+      if (apiInput) apiInput.value = getGasApiUrl();
+      document.getElementById('settingsGasUrlInput').value = getGasApiUrl();
+      updateSyncStatusBadge(false);
+      if (CELESTIAL_SESSION_TOKEN && getGasApiUrl()) {
+        try {
+          await restoreCelestialSession();
+        } catch (err) {
+          clearCelestialSession();
+          showLoginScreen(err.message || 'Sesi tidak dapat dipulihkan. Silakan login kembali.');
+        }
       } else {
-        updateSyncStatusBadge(false);
+        showLoginScreen();
       }
 
       setInterval(() => {
-        if (APP_STATE.news_48h && APP_STATE.news_48h.length > 0) {
+        if (CELESTIAL_SESSION_TOKEN && APP_STATE.news_48h && APP_STATE.news_48h.length > 0) {
           renderHome();
           if (activeView === 'news') renderNews();
         }
       }, 30000);
     });
 
+    function showLoginScreen(message = '') {
+      const screen = document.getElementById('loginScreen');
+      if (screen) screen.classList.remove('hidden');
+      const error = document.getElementById('loginError');
+      if (error) {
+        error.textContent = message;
+        error.classList.toggle('hidden', !message);
+      }
+      const apiInput = document.getElementById('loginApiUrl');
+      if (apiInput) apiInput.value = getGasApiUrl();
+      updateSyncStatusBadge(false);
+    }
+
+    function hideLoginScreen() {
+      const screen = document.getElementById('loginScreen');
+      if (screen) screen.classList.add('hidden');
+      const error = document.getElementById('loginError');
+      if (error) { error.textContent = ''; error.classList.add('hidden'); }
+    }
+
+    function clearCelestialSession() {
+      CELESTIAL_SESSION_TOKEN = '';
+      CELESTIAL_USERNAME = '';
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      localStorage.removeItem(STORAGE_KEY_USERNAME);
+    }
+
+    async function postCelestialApi(action, payload = {}, token = '') {
+      const apiUrl = getGasApiUrl();
+      if (!apiUrl) throw new Error('Masukkan URL Google Apps Script Web App terlebih dahulu.');
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload, sessionToken: token || undefined })
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' dari Apps Script.');
+      const result = await response.json();
+      if (!result || !result.success) throw new Error((result && result.error) || 'Apps Script mengembalikan respons tidak valid.');
+      return result.data;
+    }
+
+    async function handleCelestialLogin(event) {
+      event.preventDefault();
+      const apiUrl = document.getElementById('loginApiUrl').value.trim();
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+      const button = document.getElementById('loginSubmitBtn');
+      if (!apiUrl.startsWith('https://script.google.com/')) {
+        errorEl.textContent = 'URL harus berupa Google Apps Script Web App yang diawali https://script.google.com/';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_GAS_URL, apiUrl);
+      button.disabled = true;
+      button.textContent = 'Memverifikasi akun...';
+      errorEl.classList.add('hidden');
+      try {
+        const data = await postCelestialApi('login', { username, password });
+        if (!data || !data.sessionToken || !data.username) throw new Error('Respons login tidak lengkap.');
+        CELESTIAL_SESSION_TOKEN = data.sessionToken;
+        CELESTIAL_USERNAME = data.username;
+        localStorage.setItem(STORAGE_KEY_SESSION, CELESTIAL_SESSION_TOKEN);
+        localStorage.setItem(STORAGE_KEY_USERNAME, CELESTIAL_USERNAME);
+        document.getElementById('loginPassword').value = '';
+        await loadAuthenticatedApp();
+        hideLoginScreen();
+        showToast('Login berhasil. Selamat datang, ' + CELESTIAL_USERNAME + '.', 'success');
+      } catch (err) {
+        clearCelestialSession();
+        errorEl.textContent = err.message || 'Login gagal. Periksa URL, username, password, dan deployment Apps Script.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = 'Masuk ke Celestial <span class="ml-1">↗</span>';
+      }
+    }
+
+    async function restoreCelestialSession() {
+      const session = await postCelestialApi('validateSession', {}, CELESTIAL_SESSION_TOKEN);
+      CELESTIAL_USERNAME = session.username;
+      localStorage.setItem(STORAGE_KEY_USERNAME, CELESTIAL_USERNAME);
+      await loadAuthenticatedApp();
+      hideLoginScreen();
+    }
+
+    async function loadAuthenticatedApp() {
+      const state = await callBackend('getAppState', {}, 'Memuat database akun...');
+      if (!state || !Array.isArray(state.wallets) || !Array.isArray(state.trades)) {
+        throw new Error('Data akun tidak dapat dibaca dari Google Sheets.');
+      }
+      applyAppState(state);
+      const userLabel = document.getElementById('settingsCurrentUsername');
+      if (userLabel) userLabel.textContent = CELESTIAL_USERNAME;
+      const gasInput = document.getElementById('settingsGasUrlInput');
+      if (gasInput) gasInput.value = getGasApiUrl();
+      updateSyncStatusBadge(true);
+    }
+
+    async function logoutCelestial(showMessage = false) {
+      const token = CELESTIAL_SESSION_TOKEN;
+      try {
+        if (token && getGasApiUrl()) await postCelestialApi('logout', {}, token);
+      } catch (err) {
+        // Sesi lokal tetap dihapus walaupun server sedang tidak tersedia.
+      }
+      clearCelestialSession();
+      APP_STATE = createDefaultState();
+      showLoginScreen();
+      if (showMessage) showToast('Anda telah logout. Data di server tetap tersimpan.', 'info');
+    }
+
     function updateGasUrlFromSettings() {
       const val = document.getElementById('settingsGasUrlInput').value.trim();
-      if (!val) {
-        localStorage.removeItem(STORAGE_KEY_GAS_URL);
-        updateSyncStatusBadge(false);
-        return showToast('Mode penyimpanan lokal aktif.', 'info');
-      }
       if (!val.startsWith('https://script.google.com/')) {
         return showToast('URL harus berawalan https://script.google.com/', 'error');
       }
-      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
-      showToast('Menghubungkan ke Google Apps Script...', 'info');
-      syncFromSheets(true);
+      if (val !== getGasApiUrl()) {
+        localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+        showToast('URL backend berubah. Silakan login ulang menggunakan URL baru.', 'info');
+        logoutCelestial(false);
+        return;
+      }
+      showToast('URL Google Apps Script tersimpan.', 'success');
     }
 
     function executeLocalAction(action, payload) {
@@ -1624,62 +1797,37 @@
     }
 
     async function callBackend(action, payload = {}, loadingMsg = 'Menyimpan...') {
-      const apiUrl = getGasApiUrl();
-      if (!apiUrl) {
-        updateSyncStatusBadge(false);
-        return executeLocalAction(action, payload);
+      if (!CELESTIAL_SESSION_TOKEN && !['login', 'validateSession', 'logout'].includes(action)) {
+        showLoginScreen('Sesi tidak tersedia. Silakan login kembali.');
+        throw new Error('Anda belum login.');
       }
-
       showLoader(loadingMsg);
       try {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, payload })
-        });
-
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
-
-        const res = await response.json();
+        const data = await postCelestialApi(action, payload, CELESTIAL_SESSION_TOKEN);
         hideLoader();
-
-        if (res && res.success) {
-          updateSyncStatusBadge(true);
-          if (res.data && res.data.settings) {
-            if (!res.data.settings.daily_targets) {
-              res.data.settings.daily_targets = (APP_STATE.settings && APP_STATE.settings.daily_targets) || {};
-            }
-            saveLocalState(res.data);
-          }
-          return res.data;
-        } else {
-          throw new Error((res && res.error) || 'Server error');
+        updateSyncStatusBadge(true);
+        if (data && data.settings) {
+          if (!data.settings.daily_targets) data.settings.daily_targets = {};
+          saveLocalState(data);
         }
+        return data;
       } catch (err) {
         hideLoader();
         updateSyncStatusBadge(false);
-        return executeLocalAction(action, payload);
+        if (/sesi|token|login/i.test(err.message || '')) {
+          clearCelestialSession();
+          showLoginScreen('Sesi berakhir. Silakan login kembali.');
+        }
+        showToast(err.message || 'Gagal menghubungi server. Perubahan belum tersimpan.', 'error');
+        throw err;
       }
     }
 
     async function syncFromSheets(notifyUser = false) {
-      const apiUrl = getGasApiUrl();
-      if (!apiUrl) {
-        applyAppState(loadLocalState());
-        if (notifyUser) showToast('Data dimuat dari penyimpanan lokal browser.', 'info');
-        return;
-      }
       const freshState = await callBackend('getAppState', {}, 'Menyinkronkan data...');
       applyAppState(freshState);
-      if (notifyUser) {
-        showToast(
-          isCloudConnected ? 'Tersinkron dengan Google Sheets!' : 'Mode lokal aktif (Apps Script belum merespons).',
-          isCloudConnected ? 'success' : 'info'
-        );
-      }
+      if (notifyUser) showToast('Tersinkron dengan Google Sheets!', 'success');
+      return freshState;
     }
 
     function applyAppState(state) {
@@ -2676,6 +2824,10 @@
     function renderSettings() {
       const wallets = APP_STATE.wallets || [];
       const pairs = APP_STATE.pairs || [];
+      const currentUserLabel = document.getElementById('settingsCurrentUsername');
+      if (currentUserLabel) currentUserLabel.textContent = CELESTIAL_USERNAME || '-';
+      const gasUrlField = document.getElementById('settingsGasUrlInput');
+      if (gasUrlField) gasUrlField.value = getGasApiUrl();
 
       document.getElementById('walletQuotaBadge').textContent = `${wallets.length} / 15 Dompet`;
       document.getElementById('pairQuotaBadge').textContent = `${pairs.length} / 20 Pair`;
